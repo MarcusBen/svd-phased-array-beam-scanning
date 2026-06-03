@@ -1,0 +1,39 @@
+clear; clc;
+
+rng(7);
+N = 48;
+M = 48;
+rankKeep = 8;
+scanAnglesDeg = linspace(0, 30, M);
+thetaGridDeg = linspace(0, 90, 451);
+
+[W, ~] = fig3_build_weights(N, scanAnglesDeg);
+[B, ~, ~, ~] = fig3_svd_compress(W, rankKeep);
+targetPattern = fig3_array_pattern(B, thetaGridDeg);
+
+equalIdx = fig4_equal_indices(M, rankKeep);
+assert(numel(equalIdx) == rankKeep);
+assert(issorted(equalIdx));
+assert(numel(unique(equalIdx)) == rankKeep);
+
+[BhatEqual, KEqual, CEqual] = fig4_livg_reconstruct(B, equalIdx);
+assert(isequal(size(BhatEqual), size(B)));
+assert(isequal(size(KEqual), [rankKeep, M]));
+assert(isequal(size(CEqual), [N, rankKeep]));
+
+metricsEqual = fig4_livg_metrics(B, BhatEqual, KEqual, targetPattern, thetaGridDeg, scanAnglesDeg);
+assert(metricsEqual.MatrixError >= 0);
+assert(metricsEqual.FarfieldError >= 0);
+assert(metricsEqual.MaxAbsK >= metricsEqual.MedianAbsK);
+
+opts = struct('SwarmSize', 8, 'Iterations', 6, 'Seed', 11);
+[psoIdx, history] = fig4_pso_select_livg(B, rankKeep, thetaGridDeg, scanAnglesDeg, opts);
+assert(numel(psoIdx) == rankKeep);
+assert(issorted(psoIdx));
+assert(numel(unique(psoIdx)) == rankKeep);
+assert(numel(history.BestScore) == opts.Iterations);
+assert(history.BestScore(end) <= history.BestScore(1) + 1e-12);
+
+[BhatPso, KPso, ~] = fig4_livg_reconstruct(B, psoIdx);
+metricsPso = fig4_livg_metrics(B, BhatPso, KPso, targetPattern, thetaGridDeg, scanAnglesDeg);
+assert(metricsPso.Objective <= metricsEqual.Objective + 1e-9);
