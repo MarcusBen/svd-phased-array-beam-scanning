@@ -32,30 +32,45 @@ data.N = 128;
 data.M = 128;
 data.rankKeep = 16;
 data.scanAnglesDeg = linspace(0, 30, data.M);
-data.thetaGridDeg = linspace(0, 90, 451);
+data.scanStep = 1:data.M;
+data.thetaMeshDeg = linspace(-50, 50, 501);
 data.thetaZoomDeg = linspace(0, 30, 301);
 
 [data.W, data.phaseDeg] = fig3_build_weights(data.N, data.scanAnglesDeg);
 [data.B, data.coeffSvd, ~, data.singularValues] = fig3_svd_compress(data.W, data.rankKeep);
 data.phaseBdeg = rad2deg(angle(data.B));
-data.patternIdeal = fig3_array_pattern(data.W, data.thetaGridDeg);
-data.patternB = fig3_array_pattern(data.B, data.thetaGridDeg);
+data.patternIdeal = fig3_array_pattern(data.W, data.thetaMeshDeg);
+data.patternB = fig3_array_pattern(data.B, data.thetaMeshDeg);
 
 data.equalIdx = fig4_equal_indices(data.M, data.rankKeep);
 [data.BhatEqual, data.KEqual] = fig4_livg_reconstruct(data.B, data.equalIdx);
-data.patternEqual = fig3_array_pattern(data.BhatEqual, data.thetaGridDeg);
 data.patternEqualZoom = fig3_array_pattern(data.BhatEqual(:, data.equalIdx), data.thetaZoomDeg);
 
+data.fig4N = 16;
+data.fig4M = 128;
+data.fig4Rank = 4;
+data.fig4ScanAnglesDeg = linspace(0, 30, data.fig4M);
+data.fig4ScanStep = 1:data.fig4M;
+data.fig4ThetaMeshDeg = linspace(-50, 50, 501);
+
+[data.W4, data.phase4Deg] = fig3_build_weights(data.fig4N, data.fig4ScanAnglesDeg);
+[data.B4, ~, ~, ~] = fig3_svd_compress(data.W4, data.fig4Rank);
+data.phaseB4deg = rad2deg(angle(data.B4));
+data.patternIdeal4 = fig3_array_pattern(data.W4, data.fig4ThetaMeshDeg);
+data.patternB4 = fig3_array_pattern(data.B4, data.fig4ThetaMeshDeg);
+
+data.equalIdx4 = fig4_equal_indices(data.fig4M, data.fig4Rank);
+[data.BhatEqual4, data.KEqual4] = fig4_livg_reconstruct(data.B4, data.equalIdx4);
 opts = struct('SwarmSize', 18, 'Iterations', 18, 'Seed', 17);
-[data.psoIdx, data.psoHistory] = fig4_pso_select_livg( ...
-    data.B, data.rankKeep, data.thetaGridDeg, data.scanAnglesDeg, opts);
-[data.BhatPso, data.KPso] = fig4_livg_reconstruct(data.B, data.psoIdx);
-data.patternPso = fig3_array_pattern(data.BhatPso, data.thetaGridDeg);
-data.patternPsoSelected = fig3_array_pattern(data.BhatPso(:, data.psoIdx), data.thetaGridDeg);
-data.metricsEqual = fig4_livg_metrics(data.B, data.BhatEqual, data.KEqual, ...
-    data.patternB, data.thetaGridDeg, data.scanAnglesDeg);
-data.metricsPso = fig4_livg_metrics(data.B, data.BhatPso, data.KPso, ...
-    data.patternB, data.thetaGridDeg, data.scanAnglesDeg);
+[data.psoIdx4, data.psoHistory4] = fig4_pso_select_livg( ...
+    data.B4, data.fig4Rank, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg, opts);
+[data.BhatPso4, data.KPso4] = fig4_livg_reconstruct(data.B4, data.psoIdx4);
+data.patternPso4 = fig3_array_pattern(data.BhatPso4, data.fig4ThetaMeshDeg);
+data.patternPsoSelected4 = fig3_array_pattern(data.BhatPso4(:, data.psoIdx4), data.fig4ThetaMeshDeg);
+data.metricsEqual4 = fig4_livg_metrics(data.B4, data.BhatEqual4, data.KEqual4, ...
+    data.patternB4, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg);
+data.metricsPso4 = fig4_livg_metrics(data.B4, data.BhatPso4, data.KPso4, ...
+    data.patternB4, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg);
 end
 
 function makeFig3Composite(data, outputBase)
@@ -80,11 +95,11 @@ xlim(ax, [0 30]);
 ylim(ax, [0 1.02]);
 
 ax = nexttile(t, 7, [2 3]);
-plotMesh(ax, data.scanAnglesDeg, data.thetaGridDeg, data.patternIdeal, [0.00 0.45 0.74]);
+plotMesh(ax, data.scanStep, data.thetaMeshDeg, data.patternIdeal, [0.00 0.45 0.74]);
 title(ax, '(d) Ideal far-field pattern');
 
 ax = nexttile(t, 10, [2 3]);
-plotMesh(ax, data.scanAnglesDeg, data.thetaGridDeg, data.patternB, [0.85 0.33 0.10]);
+plotMesh(ax, data.scanStep, data.thetaMeshDeg, data.patternB, [0.85 0.33 0.10]);
 title(ax, '(e) SVD reconstructed far-field pattern');
 
 ax = nexttile(t, 19, [1 3]);
@@ -108,28 +123,28 @@ fig = figure('Units', 'pixels', 'Position', [80 80 1650 1550], 'Color', 'w');
 t = tiledlayout(fig, 5, 6, 'Padding', 'compact', 'TileSpacing', 'compact');
 
 ax = nexttile(t, 1, [1 2]);
-plotHeat(ax, data.scanAnglesDeg, 1:data.N, data.phaseDeg, 'Phase (deg)');
-title(ax, '(a) Input weight matrix');
+plotHeat(ax, data.fig4ScanAnglesDeg, 1:data.fig4N, data.phase4Deg, 'Phase (deg)');
+title(ax, '(a) Input weight matrix (N = 16)');
 ylabel(ax, 'Element index');
 
 ax = nexttile(t, 3, [1 2]);
-plotMesh(ax, data.scanAnglesDeg, data.thetaGridDeg, data.patternIdeal, [0.85 0.33 0.10]);
+plotMesh(ax, data.fig4ScanStep, data.fig4ThetaMeshDeg, data.patternIdeal4, [0.85 0.33 0.10]);
 title(ax, '(b) Ideal far-field');
 
 ax = nexttile(t, 5, [1 1]);
-plotHeat(ax, data.scanAnglesDeg, 1:data.N, data.phaseBdeg, 'Phase (deg)');
+plotHeat(ax, data.fig4ScanAnglesDeg, 1:data.fig4N, data.phaseB4deg, 'Phase (deg)');
 title(ax, '(c) SVD target');
 
 ax = nexttile(t, 6, [1 1]);
-plotHeat(ax, data.scanAnglesDeg, 1:data.N, rad2deg(angle(data.BhatPso)), 'Phase (deg)');
+plotHeat(ax, data.fig4ScanAnglesDeg, 1:data.fig4N, rad2deg(angle(data.BhatPso4)), 'Phase (deg)');
 title(ax, '(d) PSO LIVG reconstruction');
 
 ax = nexttile(t, 7, [2 3]);
-plotMesh(ax, data.scanAnglesDeg, data.thetaGridDeg, data.patternPso, [0.00 0.45 0.74]);
+plotMesh(ax, data.fig4ScanStep, data.fig4ThetaMeshDeg, data.patternPso4, [0.00 0.45 0.74]);
 title(ax, '(e) PSO LIVG far-field');
 
 ax = nexttile(t, 10, [1 2]);
-plot(data.psoHistory.Iteration, data.psoHistory.BestScore, '-o', ...
+plot(data.psoHistory4.Iteration, data.psoHistory4.BestScore, '-o', ...
     'Color', [0.49 0.18 0.56], 'MarkerFaceColor', [0.49 0.18 0.56]);
 grid(ax, 'on');
 xlabel(ax, 'Iteration');
@@ -137,11 +152,11 @@ ylabel(ax, 'Objective');
 title(ax, '(f) PSO convergence');
 
 ax = nexttile(t, 16, [1 3]);
-plotLines(ax, data.thetaGridDeg, data.patternPsoSelected, 0.65);
+plotLines(ax, data.fig4ThetaMeshDeg, data.patternPsoSelected4, 0.65);
 title(ax, '(g) PSO LIVG vector patterns');
 xlabel(ax, 'Angle (deg)');
 ylabel(ax, 'Amplitude');
-xlim(ax, [0 90]);
+xlim(ax, [-50 50]);
 ylim(ax, [0 1.02]);
 
 ax = nexttile(t, 19, [2 6]);
@@ -150,8 +165,8 @@ title(ax, '(h) Ideal vs PSO reconstructed representative beams');
 
 title(t, sprintf(['Fig. 4-style reproduction: PSO-selected LIVG ' ...
     '(objective %.4g -> %.4g, max |K| %.3g -> %.3g)'], ...
-    data.metricsEqual.Objective, data.metricsPso.Objective, ...
-    data.metricsEqual.MaxAbsK, data.metricsPso.MaxAbsK), ...
+    data.metricsEqual4.Objective, data.metricsPso4.Objective, ...
+    data.metricsEqual4.MaxAbsK, data.metricsPso4.MaxAbsK), ...
     'FontSize', 18, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
@@ -167,15 +182,17 @@ xlabel(ax, 'Scan angle (deg)');
 set(ax, 'FontSize', 11);
 end
 
-function plotMesh(ax, scanAnglesDeg, thetaGridDeg, pattern, color)
-[X, Y] = meshgrid(scanAnglesDeg, thetaGridDeg);
+function plotMesh(ax, scanStep, thetaGridDeg, pattern, color)
+[X, Y] = meshgrid(scanStep, thetaGridDeg);
 mesh(ax, X, Y, pattern, 'EdgeColor', color, 'FaceColor', 'none', ...
     'LineWidth', 0.35);
 view(ax, [-38 28]);
 grid(ax, 'on');
-xlabel(ax, 'Scan step / angle (deg)');
+xlabel(ax, 'Scan Step (M)');
 ylabel(ax, 'Angle (deg)');
 zlabel(ax, 'Amplitude');
+xlim(ax, [1 max(scanStep)]);
+ylim(ax, [-50 50]);
 zlim(ax, [0 1]);
 set(ax, 'FontSize', 11);
 end
@@ -211,16 +228,16 @@ beamAngles = [0 8 12 30];
 colors = [0.00 0.45 0.74; 0.85 0.33 0.10; 0.47 0.67 0.19; 0.49 0.18 0.56];
 hold(ax, 'on');
 for k = 1:numel(beamAngles)
-    [~, idx] = min(abs(data.scanAnglesDeg - beamAngles(k)));
-    plot(ax, data.thetaGridDeg, data.patternB(:, idx), '-', ...
+    [~, idx] = min(abs(data.fig4ScanAnglesDeg - beamAngles(k)));
+    plot(ax, data.fig4ThetaMeshDeg, data.patternB4(:, idx), '-', ...
         'Color', colors(k, :), 'LineWidth', 1.8);
-    plot(ax, data.thetaGridDeg, data.patternPso(:, idx), '--', ...
+    plot(ax, data.fig4ThetaMeshDeg, data.patternPso4(:, idx), '--', ...
         'Color', colors(k, :), 'LineWidth', 1.8);
 end
 grid(ax, 'on');
 xlabel(ax, 'Angle (deg)');
 ylabel(ax, 'Amplitude');
-xlim(ax, [0 45]);
+xlim(ax, [-50 50]);
 ylim(ax, [0 1.05]);
 legend(ax, {'0 ideal', '0 PSO', '8 ideal', '8 PSO', ...
     '12 ideal', '12 PSO', '30 ideal', '30 PSO'}, ...

@@ -17,7 +17,8 @@ instead of forcing grayscale.
   - `results/figures/fig4_pso_composite_reproduction.pdf`
 - Use the same cases as the current reproduction:
   - Fig. 3: `N = 128`, `M = 128`, `rank = 16`, `0 deg` to `30 deg` scan.
-  - Fig. 4: PSO case with `N = 128`, `M = 128`, `rank = 16`.
+  - Fig. 4: PSO case close to the paper caption with `N = 16`, `M = 128`, `rank = 4`.
+- Use paper-like 3D axes for mesh panels: `Scan Step (M)` on the scan axis and `-50 deg` to `50 deg` on the observation-angle axis.
 - Transformer panels from the paper remain out of scope because the Transformer model has not been reproduced.
 
 ## Figure Layout

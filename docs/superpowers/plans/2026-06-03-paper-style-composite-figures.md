@@ -4,7 +4,7 @@
 
 **Goal:** Generate two large MATLAB composite figures that mirror the paper's Fig. 3 and Fig. 4 panel organization.
 
-**Architecture:** Add one composite-generation function with small local plotting helpers and a wrapper script. Existing numerical helpers remain unchanged; the composite function reuses their outputs and writes PNG/PDF figures.
+**Architecture:** Add one composite-generation function with small local plotting helpers and a wrapper script. Existing numerical helpers remain unchanged; the composite function reuses their outputs and writes PNG/PDF figures. Mesh panels use paper-like axes: scan step `M` and observation angle `-50 deg` to `50 deg`.
 
 **Tech Stack:** MATLAB R2026a, existing Fig. 3/Fig. 4 helpers, built-in tiled layouts, mesh plots, and `exportgraphics`.
 
