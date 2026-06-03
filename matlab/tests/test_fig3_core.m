@@ -27,3 +27,11 @@ metrics = fig3_pointing_metrics(P, Pc, thetaGridDeg, scanAnglesDeg);
 assert(height(metrics) == M);
 assert(all(isfinite(metrics.ErrorDeg)));
 assert(mean(abs(metrics.ErrorDeg)) < 1.5);
+
+paperScanAnglesDeg = [0 10 20 30];
+paperThetaGridDeg = linspace(-50, 50, 1001);
+[Wpaper, ~] = fig3_build_weights(32, paperScanAnglesDeg, 'sin');
+Ppaper = fig3_array_pattern(Wpaper, paperThetaGridDeg, 'sin');
+[~, paperPeakIdx] = max(Ppaper, [], 1);
+paperPeakDeg = paperThetaGridDeg(paperPeakIdx);
+assert(max(abs(paperPeakDeg - paperScanAnglesDeg)) <= 0.2);

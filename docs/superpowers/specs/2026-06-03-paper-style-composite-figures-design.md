@@ -19,6 +19,8 @@ instead of forcing grayscale.
   - Fig. 3: `N = 128`, `M = 128`, `rank = 16`, `0 deg` to `30 deg` scan.
   - Fig. 4: PSO case close to the paper caption with `N = 16`, `M = 128`, `rank = 4`.
 - Use paper-like 3D axes for mesh panels: `Scan Step (M)` on the scan axis and `-50 deg` to `50 deg` on the observation-angle axis.
+- Use a paper-visual angle convention with `sin(theta)` for the composite figures so the displayed scan angle is a broadside-referenced angle, matching the appearance of the paper figures. The core numerical scripts retain their default `cos(theta)` convention.
+- Use LIVG coefficients derived from the wrapped phase matrix for the Fig. 3 K-amplitude panel, because the paper plots signed amplitude factors rather than complex-weight magnitudes.
 - Transformer panels from the paper remain out of scope because the Transformer model has not been reproduced.
 
 ## Figure Layout

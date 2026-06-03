@@ -1,20 +1,15 @@
-function metrics = fig4_livg_metrics(B, Bhat, K, targetPattern, thetaGridDeg, scanAnglesDeg)
+function metrics = fig4_livg_metrics(B, Bhat, K, targetPattern, thetaGridDeg, scanAnglesDeg, angleConvention)
 %FIG4_LIVG_METRICS Compute scalar metrics for a LIVG reconstruction.
 
-arguments
-    B (:, :) double
-    Bhat (:, :) double
-    K (:, :) double
-    targetPattern (:, :) double
-    thetaGridDeg (1, :) double
-    scanAnglesDeg (1, :) double
+if nargin < 7
+    angleConvention = 'cos';
 end
 
 if ~isequal(size(B), size(Bhat))
     error('fig4_livg_metrics:sizeMismatch', 'B and Bhat must have the same size.');
 end
 
-pattern = fig3_array_pattern(Bhat, thetaGridDeg);
+pattern = fig3_array_pattern(Bhat, thetaGridDeg, angleConvention);
 pointing = fig3_pointing_metrics(targetPattern, pattern, thetaGridDeg, scanAnglesDeg);
 
 matrixError = norm(B - Bhat, 'fro') / max(norm(B, 'fro'), eps);

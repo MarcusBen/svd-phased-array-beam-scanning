@@ -1,8 +1,11 @@
-function [bestIndices, history] = fig4_pso_select_livg(B, rankKeep, thetaGridDeg, scanAnglesDeg, opts)
+function [bestIndices, history] = fig4_pso_select_livg(B, rankKeep, thetaGridDeg, scanAnglesDeg, opts, angleConvention)
 %FIG4_PSO_SELECT_LIVG Deterministic discrete PSO for LIVG column selection.
 
 if nargin < 5
     opts = struct();
+end
+if nargin < 6
+    angleConvention = 'cos';
 end
 
 if ~isfield(opts, 'SwarmSize')
@@ -21,7 +24,7 @@ if rankKeep > M
 end
 
 rng(opts.Seed);
-targetPattern = fig3_array_pattern(B, thetaGridDeg);
+targetPattern = fig3_array_pattern(B, thetaGridDeg, angleConvention);
 
 swarmSize = opts.SwarmSize;
 iterations = opts.Iterations;
@@ -91,7 +94,7 @@ history = table((1:iterations).', historyBestScore, historyBestIndices, ...
     function [score, repaired] = evaluate(candidate)
         repaired = repairIndices(candidate, M, rankKeep);
         [Bhat, K] = fig4_livg_reconstruct(B, repaired);
-        metrics = fig4_livg_metrics(B, Bhat, K, targetPattern, thetaGridDeg, scanAnglesDeg);
+        metrics = fig4_livg_metrics(B, Bhat, K, targetPattern, thetaGridDeg, scanAnglesDeg, angleConvention);
         score = metrics.Objective;
     end
 end

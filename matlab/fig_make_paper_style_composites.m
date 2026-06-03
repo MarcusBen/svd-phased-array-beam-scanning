@@ -31,20 +31,22 @@ function data = buildCompositeData()
 data.N = 128;
 data.M = 128;
 data.rankKeep = 16;
+data.angleConvention = 'sin';
 data.scanAnglesDeg = linspace(0, 30, data.M);
 data.scanStep = 1:data.M;
 data.thetaMeshDeg = linspace(-50, 50, 501);
 data.thetaZoomDeg = linspace(0, 30, 301);
 
-[data.W, data.phaseDeg] = fig3_build_weights(data.N, data.scanAnglesDeg);
+[data.W, data.phaseDeg] = fig3_build_weights(data.N, data.scanAnglesDeg, data.angleConvention);
 [data.B, data.coeffSvd, ~, data.singularValues] = fig3_svd_compress(data.W, data.rankKeep);
+[~, data.KVisual] = wrappedPhaseSvdLivg(data.phaseDeg, data.rankKeep);
 data.phaseBdeg = rad2deg(angle(data.B));
-data.patternIdeal = fig3_array_pattern(data.W, data.thetaMeshDeg);
-data.patternB = fig3_array_pattern(data.B, data.thetaMeshDeg);
+data.patternIdeal = fig3_array_pattern(data.W, data.thetaMeshDeg, data.angleConvention);
+data.patternB = fig3_array_pattern(data.B, data.thetaMeshDeg, data.angleConvention);
 
 data.equalIdx = fig4_equal_indices(data.M, data.rankKeep);
-[data.BhatEqual, data.KEqual] = fig4_livg_reconstruct(data.B, data.equalIdx);
-data.patternEqualZoom = fig3_array_pattern(data.BhatEqual(:, data.equalIdx), data.thetaZoomDeg);
+[data.BhatEqual, data.KEqual, data.CEqual] = fig4_livg_reconstruct(data.B, data.equalIdx);
+data.patternEqualZoom = fig3_array_pattern(data.CEqual, data.thetaZoomDeg, data.angleConvention);
 
 data.fig4N = 16;
 data.fig4M = 128;
@@ -53,24 +55,24 @@ data.fig4ScanAnglesDeg = linspace(0, 30, data.fig4M);
 data.fig4ScanStep = 1:data.fig4M;
 data.fig4ThetaMeshDeg = linspace(-50, 50, 501);
 
-[data.W4, data.phase4Deg] = fig3_build_weights(data.fig4N, data.fig4ScanAnglesDeg);
+[data.W4, data.phase4Deg] = fig3_build_weights(data.fig4N, data.fig4ScanAnglesDeg, data.angleConvention);
 [data.B4, ~, ~, ~] = fig3_svd_compress(data.W4, data.fig4Rank);
 data.phaseB4deg = rad2deg(angle(data.B4));
-data.patternIdeal4 = fig3_array_pattern(data.W4, data.fig4ThetaMeshDeg);
-data.patternB4 = fig3_array_pattern(data.B4, data.fig4ThetaMeshDeg);
+data.patternIdeal4 = fig3_array_pattern(data.W4, data.fig4ThetaMeshDeg, data.angleConvention);
+data.patternB4 = fig3_array_pattern(data.B4, data.fig4ThetaMeshDeg, data.angleConvention);
 
 data.equalIdx4 = fig4_equal_indices(data.fig4M, data.fig4Rank);
 [data.BhatEqual4, data.KEqual4] = fig4_livg_reconstruct(data.B4, data.equalIdx4);
 opts = struct('SwarmSize', 18, 'Iterations', 18, 'Seed', 17);
 [data.psoIdx4, data.psoHistory4] = fig4_pso_select_livg( ...
-    data.B4, data.fig4Rank, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg, opts);
-[data.BhatPso4, data.KPso4] = fig4_livg_reconstruct(data.B4, data.psoIdx4);
-data.patternPso4 = fig3_array_pattern(data.BhatPso4, data.fig4ThetaMeshDeg);
-data.patternPsoSelected4 = fig3_array_pattern(data.BhatPso4(:, data.psoIdx4), data.fig4ThetaMeshDeg);
+    data.B4, data.fig4Rank, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg, opts, data.angleConvention);
+[data.BhatPso4, data.KPso4, data.CPso4] = fig4_livg_reconstruct(data.B4, data.psoIdx4);
+data.patternPso4 = fig3_array_pattern(data.BhatPso4, data.fig4ThetaMeshDeg, data.angleConvention);
+data.patternPsoSelected4 = fig3_array_pattern(data.CPso4, data.fig4ThetaMeshDeg, data.angleConvention);
 data.metricsEqual4 = fig4_livg_metrics(data.B4, data.BhatEqual4, data.KEqual4, ...
-    data.patternB4, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg);
+    data.patternB4, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg, data.angleConvention);
 data.metricsPso4 = fig4_livg_metrics(data.B4, data.BhatPso4, data.KPso4, ...
-    data.patternB4, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg);
+    data.patternB4, data.fig4ThetaMeshDeg, data.fig4ScanAnglesDeg, data.angleConvention);
 end
 
 function makeFig3Composite(data, outputBase)
@@ -103,12 +105,12 @@ plotMesh(ax, data.scanStep, data.thetaMeshDeg, data.patternB, [0.85 0.33 0.10]);
 title(ax, '(e) SVD reconstructed far-field pattern');
 
 ax = nexttile(t, 19, [1 3]);
-plotCoefficientLines(ax, abs(data.coeffSvd), 'Magnitude');
-title(ax, '(f) Magnitude of K factors');
-ylabel(ax, 'Magnitude');
+plotCoefficientLines(ax, data.KVisual, 'Amplitude');
+title(ax, '(f) Amplitude of K factors');
+ylabel(ax, 'Amplitude');
 
 ax = nexttile(t, 22, [1 3]);
-plotCoefficientLines(ax, rad2deg(angle(data.coeffSvd)), 'Phase');
+plotCoefficientLines(ax, rad2deg(angle(data.KEqual)), 'Phase');
 title(ax, '(g) Phase of K factors');
 ylabel(ax, 'Phase (deg)');
 
@@ -116,6 +118,15 @@ title(t, 'Fig. 3-style reproduction: SVD compression and LIVG coefficients', ...
     'FontSize', 18, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
+end
+
+function [phaseRecDeg, K] = wrappedPhaseSvdLivg(phaseDeg, rankKeep)
+[U, S, V] = svd(phaseDeg, 'econ');
+phaseLowRank = U(:, 1:rankKeep) * S(1:rankKeep, 1:rankKeep) * V(:, 1:rankKeep)';
+indices = fig4_equal_indices(size(phaseLowRank, 2), rankKeep);
+C = phaseLowRank(:, indices);
+K = pinv(C) * phaseLowRank;
+phaseRecDeg = mod(phaseLowRank + 180, 360) - 180;
 end
 
 function makeFig4Composite(data, outputBase)
