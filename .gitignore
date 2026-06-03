@@ -1,0 +1,4 @@
+.DS_Store
+results/**/*.fig
+results/**/*.mat
+results/**/*.csv
