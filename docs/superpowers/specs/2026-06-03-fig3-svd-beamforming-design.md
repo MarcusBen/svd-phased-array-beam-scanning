@@ -13,6 +13,7 @@ and compare ideal and compressed far-field patterns.
 - Scan samples: `M = 128`.
 - Rank after SVD compression: `r = 16`.
 - Element spacing: `d = lambda / 2`.
+- Angular convention: use the paper's Method equation convention with `cos(theta)` in the steering vector.
 - Hardware measurements, VNA `S21`, chamber data, PSO, and Transformer models are out of scope for this first reproduction.
 
 ## Outputs

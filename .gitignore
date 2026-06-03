@@ -1,4 +1,5 @@
 .DS_Store
 results/**/*.fig
 results/**/*.mat
-results/**/*.csv
+results/figures/*.png
+results/figures/*.pdf
