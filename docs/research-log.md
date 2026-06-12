@@ -4,7 +4,7 @@
 
 - Result version: `results/20260612-1415/`
 - Base commit: `5586563`
-- Final commit: `pending`
+- Final commit: `b73cfef`
 - What changed:
   - No source-code behavior change in this run.
   - Re-ran the current MATLAB Fig.4 Eq. (6) flow, composite figure generation, Python Transformer data tests, and Transformer smoke training.
