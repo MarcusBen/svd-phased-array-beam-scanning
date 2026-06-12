@@ -4,7 +4,7 @@
 
 - Result version: `results/20260612-1436/`
 - Base commit: `31158f3`
-- Final commit: pending
+- Final commit: `55061d6`
 - What changed:
   - Added `fig4_sample_livg_objective.m` to score equal-spacing, PSO, and random LIVG candidate sets with the current Eq. (6)-style objective.
   - Added `run_fig4_objective_landscape_diagnostic.m` to generate a PNG-only diagnostic figure and CSV/MAT sample outputs.

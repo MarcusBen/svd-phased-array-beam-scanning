@@ -2,7 +2,7 @@
 
 - Result version: `20260612-1436`
 - Base commit: `31158f3`
-- Final commit: pending
+- Final commit: `55061d6`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: Fig.4 objective landscape diagnostic and PNG-only figure export.
