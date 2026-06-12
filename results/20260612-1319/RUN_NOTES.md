@@ -3,7 +3,7 @@
 - Result version: `20260612-1319`
 - Timestamp: 2026-06-12 13:19:44 CST
 - Base commit: `1dc3f6b`
-- Final commit: `pending`
+- Final commit: `707a438`
 - Worktree state before structure migration: uncommitted Fig.3 composite fix, generated report files, source paper PDF, and old `results/local-661a1c90/` output folder were present.
 
 ## Purpose

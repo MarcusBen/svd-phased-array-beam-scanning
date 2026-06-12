@@ -4,7 +4,7 @@
 
 - Result version: `results/20260612-1319/`
 - Base commit: `1dc3f6b`
-- Final commit: `pending`
+- Final commit: `707a438`
 - What changed:
   - Migrated generated outputs from root-level `results/figures/` into `results/20260612-1319/images/`.
   - Moved metric CSV files into `results/20260612-1319/tables/`.
@@ -32,7 +32,7 @@
 
 - Result version: `results/20260612-1319/`
 - Base HEAD: `1dc3f6b`
-- Final commit: `pending`
+- Final commit: `707a438`
 - Worktree state: uncommitted code changes
 - Change:
   - Added `matlab/fig_composite_config.m` to centralize composite figure settings.
