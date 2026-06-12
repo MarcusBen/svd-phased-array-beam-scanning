@@ -25,6 +25,9 @@ metricsEqual = fig4_livg_metrics(B, BhatEqual, KEqual, targetPattern, thetaGridD
 assert(metricsEqual.MatrixError >= 0);
 assert(metricsEqual.FarfieldError >= 0);
 assert(metricsEqual.MaxAbsK >= metricsEqual.MedianAbsK);
+assert(isfield(metricsEqual, 'PaperObjective'));
+assert(isfield(metricsEqual, 'KConstraintSatisfied'));
+assert(metricsEqual.PaperObjective >= 0);
 
 opts = struct('SwarmSize', 8, 'Iterations', 6, 'Seed', 11);
 [psoIdx, history] = fig4_pso_select_livg(B, rankKeep, thetaGridDeg, scanAnglesDeg, opts);
@@ -37,3 +40,10 @@ assert(history.BestScore(end) <= history.BestScore(1) + 1e-12);
 [BhatPso, KPso, ~] = fig4_livg_reconstruct(B, psoIdx);
 metricsPso = fig4_livg_metrics(B, BhatPso, KPso, targetPattern, thetaGridDeg, scanAnglesDeg);
 assert(metricsPso.Objective <= metricsEqual.Objective + 1e-9);
+
+paperConfig = fig_composite_config();
+assert(paperConfig.Fig4N == 16);
+assert(paperConfig.Fig4M == 128);
+assert(paperConfig.Fig4RankKeep == 4);
+assert(paperConfig.Fig4PsoIterations == 200);
+assert(paperConfig.Fig4KConstraintMax == 20);

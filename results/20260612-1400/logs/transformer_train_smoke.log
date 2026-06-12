@@ -1,0 +1,1 @@
+PyTorch is required for Transformer training. Install it in a project environment, for example: python3 -m pip install torch

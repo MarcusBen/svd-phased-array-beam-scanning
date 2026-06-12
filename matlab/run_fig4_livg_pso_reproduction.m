@@ -9,26 +9,33 @@ if ~exist(figuresDir, 'dir')
     mkdir(figuresDir);
 end
 
-N = 128;
-M = 128;
-rankKeep = 16;
-scanAnglesDeg = linspace(0, 30, M);
-thetaGridDeg = linspace(0, 90, 451);
+config = fig_composite_config();
+N = config.Fig4N;
+M = config.Fig4M;
+rankKeep = config.Fig4RankKeep;
+scanAnglesDeg = config.Fig4ScanAnglesDeg;
+thetaGridDeg = config.Fig4ThetaMeshDeg;
+angleConvention = config.Fig4AngleConvention;
 
-[W, ~] = fig3_build_weights(N, scanAnglesDeg);
+[W, ~] = fig3_build_weights(N, scanAnglesDeg, angleConvention);
 [B, ~, ~, ~] = fig3_svd_compress(W, rankKeep);
-targetPattern = fig3_array_pattern(B, thetaGridDeg);
+idealPattern = fig3_array_pattern(W, thetaGridDeg, angleConvention);
+targetPattern = fig3_array_pattern(B, thetaGridDeg, angleConvention);
 
 equalIdx = fig4_equal_indices(M, rankKeep);
 [BhatEqual, KEqual] = fig4_livg_reconstruct(B, equalIdx);
-patternEqual = fig3_array_pattern(BhatEqual, thetaGridDeg);
-metricsEqual = fig4_livg_metrics(B, BhatEqual, KEqual, targetPattern, thetaGridDeg, scanAnglesDeg);
+patternEqual = fig3_array_pattern(BhatEqual, thetaGridDeg, angleConvention);
+metricOpts = struct('KConstraintMax', config.Fig4KConstraintMax);
+metricsEqual = fig4_livg_metrics(B, BhatEqual, KEqual, idealPattern, thetaGridDeg, scanAnglesDeg, angleConvention, metricOpts);
 
-opts = struct('SwarmSize', 18, 'Iterations', 18, 'Seed', 17);
-[psoIdx, history] = fig4_pso_select_livg(B, rankKeep, thetaGridDeg, scanAnglesDeg, opts);
+opts = struct('SwarmSize', config.Fig4PsoSwarmSize, ...
+    'Iterations', config.Fig4PsoIterations, ...
+    'Seed', config.Fig4PsoSeed, ...
+    'KConstraintMax', config.Fig4KConstraintMax);
+[psoIdx, history] = fig4_pso_select_livg(B, rankKeep, thetaGridDeg, scanAnglesDeg, opts, angleConvention, idealPattern);
 [BhatPso, KPso] = fig4_livg_reconstruct(B, psoIdx);
-patternPso = fig3_array_pattern(BhatPso, thetaGridDeg);
-metricsPso = fig4_livg_metrics(B, BhatPso, KPso, targetPattern, thetaGridDeg, scanAnglesDeg);
+patternPso = fig3_array_pattern(BhatPso, thetaGridDeg, angleConvention);
+metricsPso = fig4_livg_metrics(B, BhatPso, KPso, idealPattern, thetaGridDeg, scanAnglesDeg, angleConvention, metricOpts);
 
 metricsTable = struct2table([withMethod(metricsEqual, 'Equal spacing'); withMethod(metricsPso, 'PSO')]);
 writetable(metricsTable, fullfile(resultsDir, 'fig4_livg_metrics.csv'));
@@ -36,6 +43,8 @@ writetable(metricsTable, fullfile(resultsDir, 'fig4_livg_metrics.csv'));
 fprintf('Fig. 4 LIVG/PSO reproduction complete.\n');
 fprintf('Equal-spacing objective: %.6g\n', metricsEqual.Objective);
 fprintf('PSO objective: %.6g\n', metricsPso.Objective);
+fprintf('PSO paper objective: %.6g\n', metricsPso.PaperObjective);
+fprintf('PSO max |K|: %.6g (constraint < %.6g)\n', metricsPso.MaxAbsK, config.Fig4KConstraintMax);
 fprintf('Equal indices: %s\n', mat2str(equalIdx));
 fprintf('PSO indices: %s\n', mat2str(psoIdx));
 

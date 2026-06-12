@@ -17,4 +17,8 @@ config.Fig4RankKeep = 4;
 config.Fig4AngleConvention = 'sin';
 config.Fig4ScanAnglesDeg = linspace(0, 30, config.Fig4M);
 config.Fig4ThetaMeshDeg = linspace(-50, 50, 501);
+config.Fig4PsoSwarmSize = 20;
+config.Fig4PsoIterations = 200;
+config.Fig4PsoSeed = 17;
+config.Fig4KConstraintMax = 20;
 end

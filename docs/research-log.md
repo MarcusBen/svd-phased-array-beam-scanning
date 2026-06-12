@@ -1,5 +1,37 @@
 # Research Log
 
+### 2026-06-12: paper-style Fig.4 objective and Transformer scaffold
+
+- Result version: `results/20260612-1400/`
+- Base commit: `ff6df6c`
+- Final commit: `pending`
+- What changed:
+  - Replaced the Fig.4 PSO score with a paper Eq. (6)-style main-lobe amplitude and pointing-angle objective.
+  - Added `max(abs(K)) < 20` constraint tracking and penalty-based PSO scoring.
+  - Set the paper-style Fig.4 configuration to `N = 16`, `M = 128`, `rank = 4`, `200` PSO iterations, and `max(abs(K)) < 20`.
+  - Added Python/PyTorch Transformer scaffold for paper-style `128 x 32` weight-matrix inputs.
+  - Added Python data-generation tests for Transformer input shape and paper grid traversal.
+- Why:
+  - The previous Fig.4 objective was an engineering proxy. This run moves the objective and PSO parameters closer to the public paper description before extending toward Transformer-based LIVG prediction.
+- Validation:
+  - MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+  - Python data-generation tests passed: `python/tests/test_transformer_data.py`.
+  - Transformer training smoke command correctly reported that PyTorch is not installed in the current Python environment.
+- Important output files:
+  - `results/20260612-1400/RUN_NOTES.md`
+  - `results/20260612-1400/manifest.md`
+  - `results/20260612-1400/tables/fig4_livg_metrics_eq6.csv`
+  - `results/20260612-1400/images/fig4_pso_composite_reproduction.png`
+  - `results/20260612-1400/logs/transformer_train_smoke.log`
+- Observed result:
+  - Eq. (6)-style objective was `0.2359375` for both equal spacing and PSO.
+  - PSO selected `[1 43 86 128]`, identical to equal spacing.
+  - `max |K| = 1.79843`, satisfying the `< 20` constraint.
+- Remaining risk:
+  - The public Eq. (6) description alone does not reproduce the paper's reported PSO convergence value; exact normalization, coefficient limiting, and LIVG construction details remain under-specified.
+  - Transformer labels currently use equal-spacing LIVG as a smoke baseline. Paper-level training still requires optimized PSO labels and PyTorch installation.
+- Result type: proof-of-trend implementation and scaffold, not a final benchmark.
+
 ### 2026-06-12: migrate project results to timestamp layout
 
 - Result version: `results/20260612-1319/`

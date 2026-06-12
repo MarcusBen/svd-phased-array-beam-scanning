@@ -1,0 +1,8 @@
+test_equal_livg_indices_make_multihot_label (test_transformer_data.TransformerDataTests) ... ok
+test_paper_case_features_are_128_by_32 (test_transformer_data.TransformerDataTests) ... ok
+test_paper_grid_starts_with_rank_two_case (test_transformer_data.TransformerDataTests) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
