@@ -1,5 +1,39 @@
 # Research Log
 
+### 2026-06-12: Fig.4 objective landscape diagnostic
+
+- Result version: `results/20260612-1436/`
+- Base commit: `31158f3`
+- Final commit: pending
+- What changed:
+  - Added `fig4_sample_livg_objective.m` to score equal-spacing, PSO, and random LIVG candidate sets with the current Eq. (6)-style objective.
+  - Added `run_fig4_objective_landscape_diagnostic.m` to generate a PNG-only diagnostic figure and CSV/MAT sample outputs.
+  - Changed `fig3_export.m` so the default project figure export is PNG only.
+  - Updated composite figure metadata/tests so PDF paths are no longer advertised by default.
+- Why:
+  - To determine whether PSO failing to beat equal-spacing is caused by the objective landscape being insufficiently discriminative under the current public Eq. (6) implementation.
+  - To match the current project preference that generated figures should be PNG only, not PDF.
+- Validation:
+  - MATLAB TDD check first failed because `fig4_sample_livg_objective` did not exist.
+  - MATLAB composite metadata check first failed because PDF fields were still returned.
+  - Full MATLAB tests passed after implementation: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+- Important output files:
+  - `results/20260612-1436/images/fig4_objective_landscape_diagnostic.png`
+  - `results/20260612-1436/tables/fig4_objective_landscape_samples.csv`
+  - `results/20260612-1436/data/fig4_objective_landscape_samples.mat`
+  - `results/20260612-1436/logs/fig4_objective_landscape_diagnostic.log`
+- Observed result:
+  - Equal-spacing objective: `0.2359375`.
+  - PSO objective: `0.2359375`.
+  - Equal and PSO selected `[1 43 86 128]`.
+  - Random objective min/median/max: `0.2359375 / 0.2359375 / 3.959692688e+10`.
+  - Feasible random candidates under `max(abs(K)) < 20`: `1372 / 2000`.
+  - No PDF files were produced in `results/20260612-1436/`.
+- Remaining risk:
+  - The diagnostic confirms flatness for the current normalized-pattern Eq. (6)-style scoring, but does not prove the original authors used the same normalization, feasibility handling, or LIVG construction.
+  - The very large objective tail indicates some random LIVG choices are numerically poor or penalty-dominated, so optimized label generation should use hard feasibility filtering and component-level diagnostics.
+- Result type: diagnostic/proof-of-trend run, not a final benchmark.
+
 ### 2026-06-12: rerun full flow with local PyTorch
 
 - Result version: `results/20260612-1415/`

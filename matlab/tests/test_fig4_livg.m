@@ -47,3 +47,22 @@ assert(paperConfig.Fig4M == 128);
 assert(paperConfig.Fig4RankKeep == 4);
 assert(paperConfig.Fig4PsoIterations == 200);
 assert(paperConfig.Fig4KConstraintMax == 20);
+
+sampleOpts = struct('NumSamples', 6, 'Seed', 21, 'KConstraintMax', 0.1, ...
+    'IncludeEqualSpacing', true);
+sampleTable = fig4_sample_livg_objective(B, rankKeep, thetaGridDeg, scanAnglesDeg, ...
+    sampleOpts, 'cos', targetPattern);
+assert(height(sampleTable) == sampleOpts.NumSamples + 1);
+assert(all(ismember({'Method', 'Indices', 'Objective', 'PaperObjective', ...
+    'MeanPointingErrorDeg', 'MeanMainLobeAmpError', 'MaxAbsK', ...
+    'KConstraintSatisfied'}, sampleTable.Properties.VariableNames)));
+assert(strcmp(sampleTable.Method(1), 'Equal spacing'));
+assert(any(~sampleTable.KConstraintSatisfied));
+
+tmpBase = fullfile(tempdir, ['fig3_export_png_only_' char(java.util.UUID.randomUUID)]);
+fig = figure('Visible', 'off');
+plot(1:3, 1:3);
+fig3_export(fig, tmpBase);
+close(fig);
+assert(isfile([tmpBase '.png']));
+assert(~isfile([tmpBase '.pdf']));

@@ -1,0 +1,6 @@
+Fig.4 objective landscape diagnostic complete.
+Samples: 2000 random + equal + PSO
+Equal objective: 0.2359375, max |K|: 1.798433214
+PSO objective: 0.2359375, max |K|: 1.798433214
+Random objective min/median/max: 0.2359375 / 0.2359375 / 3.959692688e+10
+Feasible random candidates: 1372 / 2000
