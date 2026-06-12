@@ -3,7 +3,7 @@
 - Result version: `20260612-1400`
 - Timestamp: 2026-06-12 14:00:54 CST
 - Base commit: `ff6df6c`
-- Final commit: `pending`
+- Final commit: `8b259b6`
 - Worktree state before run: code changes for paper-style Fig.4 objective, 200-iteration PSO, and Python Transformer scaffold; source PDF and Word report files remained untracked.
 
 ## Purpose

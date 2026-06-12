@@ -4,7 +4,7 @@
 
 - Result version: `results/20260612-1400/`
 - Base commit: `ff6df6c`
-- Final commit: `pending`
+- Final commit: `8b259b6`
 - What changed:
   - Replaced the Fig.4 PSO score with a paper Eq. (6)-style main-lobe amplitude and pointing-angle objective.
   - Added `max(abs(K)) < 20` constraint tracking and penalty-based PSO scoring.
