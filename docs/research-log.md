@@ -1,5 +1,35 @@
 # Research Log
 
+### 2026-06-12: rerun full flow with local PyTorch
+
+- Result version: `results/20260612-1415/`
+- Base commit: `5586563`
+- Final commit: `pending`
+- What changed:
+  - No source-code behavior change in this run.
+  - Re-ran the current MATLAB Fig.4 Eq. (6) flow, composite figure generation, Python Transformer data tests, and Transformer smoke training.
+  - Used `/Users/bbb/.local/bin/python3`, which has `torch 2.12.0` and MPS available.
+- Why:
+  - The previous run used system Python and incorrectly reported that PyTorch was unavailable.
+- Validation:
+  - MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+  - Python data tests passed.
+  - Transformer smoke training completed for `1768` generated cases and `3` epochs.
+- Important output files:
+  - `results/20260612-1415/RUN_NOTES.md`
+  - `results/20260612-1415/manifest.md`
+  - `results/20260612-1415/data/transformer-smoke/livg_transformer_smoke.pt`
+  - `results/20260612-1415/data/transformer-smoke/training_history.json`
+  - `results/20260612-1415/images/fig4_pso_composite_reproduction.png`
+  - `results/20260612-1415/tables/fig4_livg_metrics_eq6.csv`
+- Observed result:
+  - Transformer smoke loss decreased from `0.8925255537` to `0.5638126135` over 3 epochs.
+  - Fig.4 Eq. (6)-style PSO still matched equal spacing: objective `0.2359375`, selected indices `[1 43 86 128]`, `max |K| = 1.79843`.
+- Remaining risk:
+  - Transformer labels are equal-spacing baseline labels. Optimized PSO labels are still needed for a paper-level Transformer reproduction.
+  - The paper's exact PSO objective normalization and LIVG construction details remain under-specified.
+- Result type: full-flow smoke run, not final benchmark.
+
 ### 2026-06-12: paper-style Fig.4 objective and Transformer scaffold
 
 - Result version: `results/20260612-1400/`

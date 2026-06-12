@@ -1,0 +1,7 @@
+Fig. 4 LIVG/PSO reproduction complete.
+Equal-spacing objective: 0.235937
+PSO objective: 0.235937
+PSO paper objective: 0.235937
+PSO max |K|: 1.79843 (constraint < 20)
+Equal indices: [1 43 86 128]
+PSO indices: [1 43 86 128]
