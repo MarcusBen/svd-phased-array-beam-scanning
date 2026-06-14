@@ -1,5 +1,37 @@
 # Research Log
 
+### 2026-06-14: rank-8 surrogate condition-threshold scan
+
+- Result version: `results/20260614-1046/`
+- Base commit: `d643b3e`
+- Final commit: pending
+- What changed:
+  - Added `fig4_surrogate_cond_scan.m` to scan condition-number thresholds for a fixed surrogate label case.
+  - Added `run_fig4_rank8_cond_scan.m` to evaluate `rank = 8` with thresholds `[50, 100, 200, 500]` across seeds `[11, 17, 23]`.
+  - Added regression coverage that condition-scan history indices remain string-compatible across thresholds.
+- Why:
+  - The previous smoke run showed that `rank = 8` was infeasible under `cond(C) < 50`. This run determines a practical threshold that keeps rank-8 labels feasible and stable.
+- Validation:
+  - MATLAB TDD check first failed because `fig4_surrogate_cond_scan` did not exist.
+  - Full MATLAB tests passed after implementation: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+- Important output files:
+  - `results/20260614-1046/images/fig4_rank8_cond_scan.png`
+  - `results/20260614-1046/tables/fig4_rank8_cond_scan_summary.csv`
+  - `results/20260614-1046/tables/fig4_rank8_cond_scan_labels.csv`
+  - `results/20260614-1046/tables/fig4_rank8_cond_scan_history.csv`
+  - `results/20260614-1046/data/fig4_rank8_cond_scan.mat`
+  - `results/20260614-1046/logs/fig4_rank8_cond_scan.log`
+- Observed result:
+  - `cond(C) < 50`: `0 / 3` feasible seeds; PSO stayed at equal spacing `[1 19 37 55 74 92 110 128]`.
+  - `cond(C) < 100`: `3 / 3` feasible seeds; two nearby labels appeared.
+  - `cond(C) < 200` and `< 500`: `3 / 3` feasible seeds; all seeds selected `[1 10 29 51 74 97 118 128]`.
+  - At `cond(C) < 200`, mean finite score improvement was `0.00574711`, mean `max|K|` reduction was `0.169846`, and mean `cond(C)` reduction was `43.9159`.
+  - No PDF files were produced in `results/20260614-1046/`.
+- Remaining risk:
+  - The `cond(C) < 200` choice is a surrogate engineering threshold, not a confirmed paper setting.
+  - Before full Transformer label generation, thresholds should be generalized across ranks rather than hard-coded from one case.
+- Result type: threshold diagnostic/proof-of-trend run, not a final benchmark.
+
 ### 2026-06-14: surrogate PSO label smoke grid
 
 - Result version: `results/20260614-1037/`

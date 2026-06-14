@@ -123,3 +123,16 @@ assert(all(labelTable.PsoFeasible));
 assert(all(labelTable.PsoScore <= labelTable.EqualScore + 1e-9));
 assert(all(ismember({'EqualIndices', 'PsoIndices', 'PsoMaxAbsK', ...
     'PsoConditionNumberC', 'PsoScore'}, labelTable.Properties.VariableNames)));
+
+scanOpts = labelOpts;
+scanOpts.SwarmSize = 3;
+scanOpts.Iterations = 2;
+[scanLabels, scanHistory, scanSummary] = fig4_surrogate_cond_scan( ...
+    8, 24, 3, [10 50], [2], scanOpts);
+assert(height(scanLabels) == 2);
+assert(height(scanSummary) == 2);
+assert(height(scanHistory) == 4);
+assert(isequal(scanSummary.MaxConditionNumberC.', [10 50]));
+assert(isstring(scanHistory.BestIndices));
+assert(all(ismember({'MaxConditionNumberC', 'FeasibleSeedCount', ...
+    'UniqueLabelCount'}, scanSummary.Properties.VariableNames)));
