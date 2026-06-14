@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1046/`
 - Base commit: `d643b3e`
-- Final commit: pending
+- Final commit: `4265494`
 - What changed:
   - Added `fig4_surrogate_cond_scan.m` to scan condition-number thresholds for a fixed surrogate label case.
   - Added `run_fig4_rank8_cond_scan.m` to evaluate `rank = 8` with thresholds `[50, 100, 200, 500]` across seeds `[11, 17, 23]`.

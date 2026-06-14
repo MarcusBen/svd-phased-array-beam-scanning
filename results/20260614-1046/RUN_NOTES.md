@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1046`
 - Base commit: `d643b3e`
-- Final commit: pending
+- Final commit: `4265494`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: rank-8 condition-threshold scan helper and script.
