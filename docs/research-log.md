@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1132/`
 - Base commit: `fc78aae`
-- Final commit: pending
+- Final commit: `8c4a93b`
 - What changed:
   - Added a `search="beam"` mode and `beam_width` parameter to constrained Transformer LIVG decoding.
   - Kept exhaustive constrained search available for small candidate pools.

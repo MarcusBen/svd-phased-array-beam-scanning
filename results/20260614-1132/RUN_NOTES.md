@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1132`
 - Base commit: `fc78aae`
-- Final commit: pending
+- Final commit: `8c4a93b`
 - Result type: beam-search constrained decoding diagnostic, not a final benchmark
 
 ## Git Status Before Run
