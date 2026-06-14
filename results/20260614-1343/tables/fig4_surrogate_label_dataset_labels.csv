@@ -1,0 +1,2 @@
+N,M,RankKeep,MaxConditionNumberC,MaxScanDeg,AngleConvention,Seed,EqualIndices,PsoIndices,IndexOverlapCount,EqualScore,PsoScore,ScoreImprovement,EqualRawObjective,PsoRawObjective,EqualFeasible,PsoFeasible,EqualMaxAbsK,PsoMaxAbsK,EqualConditionNumberC,PsoConditionNumberC,EqualRankC,PsoRankC
+8,128,2,50,15,sin,11,[1 128],[1 128],2,0.164943230463266,0.164943230463266,0,0.15234375,0.15234375,1,1,1.02796176184596,1.02796176184596,1.10336315119454,1.10336315119454,2,2

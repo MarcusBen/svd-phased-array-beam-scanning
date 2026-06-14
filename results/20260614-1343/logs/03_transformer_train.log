@@ -1,0 +1,3 @@
+$ /Users/bbb/.local/bin/python3 /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/python/train_transformer_livg.py --label-csv /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1343/tables/fig4_surrogate_label_dataset_labels.csv --output-dir /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1343/data/transformer-smoke --max-cases 1 --epochs 1 --positive-weight auto --learning-rate 0.001 --seed 7
+
+epoch=1 loss=1.387191

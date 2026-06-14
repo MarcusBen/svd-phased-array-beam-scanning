@@ -168,6 +168,17 @@ def build_pipeline_plan(
             log_path=logs_dir / "06_trend_diagnostics.log",
             env={"RESULT_DIR": str(result_dir)},
         ),
+        PipelineStep(
+            name="reproduction-status",
+            command=[
+                str(python_bin),
+                str(root / "scripts" / "summarize_reproduction_status.py"),
+                "--result-dir",
+                str(result_dir),
+            ],
+            log_path=logs_dir / "07_reproduction_status.log",
+            env={"PYTHONPATH": str(root / "python")},
+        ),
     ]
     assumptions = {
         "scope": "Fig.3/Fig.4/Transformer smoke pipeline with trend diagnostics, not final benchmark",

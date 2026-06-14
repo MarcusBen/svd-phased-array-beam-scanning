@@ -47,6 +47,7 @@ class SmokePipelineTests(unittest.TestCase):
                 "transformer-predict",
                 "transformer-evaluate",
                 "trend-diagnostics",
+                "reproduction-status",
             ],
         )
         command_text = "\n".join(" ".join(step.command) for step in plan.steps)
@@ -56,6 +57,7 @@ class SmokePipelineTests(unittest.TestCase):
         self.assertIn("predict_transformer_livg.py", command_text)
         self.assertIn("run_fig4_transformer_prediction_evaluation.m", command_text)
         self.assertIn("run_reproduction_trend_diagnostics.m", command_text)
+        self.assertIn("summarize_reproduction_status.py", command_text)
         self.assertIn("--constrained-search", command_text)
         self.assertIn("beam", command_text)
         self.assertIn("--positive-weight", command_text)

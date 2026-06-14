@@ -447,6 +447,36 @@
   - The very large objective tail indicates some random LIVG choices are numerically poor or penalty-dominated, so optimized label generation should use hard feasibility filtering and component-level diagnostics.
 - Result type: diagnostic/proof-of-trend run, not a final benchmark.
 
+### 2026-06-14: integrate reproduction status into pipeline
+
+- Result version: `results/20260614-1343/`
+- Base commit: `27dfad3`
+- Final commit: `TBD`
+- What changed:
+  - Added `reproduction-status` as the final step in `scripts/run_smoke_pipeline.py`.
+  - Updated `python/tests/test_smoke_pipeline.py` so the one-command flow must include the status-audit script.
+- Why:
+  - The target workflow requires a repeatable pipeline from data generation through evaluation outputs. The status audit makes each run self-diagnosing instead of requiring manual inspection of multiple CSV files.
+- Validation:
+  - Dry-run showed the expected seven-step command sequence.
+  - A tiny end-to-end smoke pipeline completed under `results/20260614-1343/`.
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 10 tests.
+  - MATLAB tests for Fig.3, Fig.4, composite figures, and trend diagnostics exited with status 0.
+  - Generated PNG files were checked as nonblank; no PDF files were generated.
+- Important output files:
+  - `results/20260614-1343/RUN_NOTES.md`
+  - `results/20260614-1343/manifest.md`
+  - `results/20260614-1343/logs/07_reproduction_status.log`
+  - `results/20260614-1343/tables/reproduction_status_summary.csv`
+  - `results/20260614-1343/artifacts/reproduction_status.md`
+- Observed result:
+  - The integrated audit ran as part of the pipeline and generated both CSV and Markdown status outputs.
+  - The tiny smoke run passed `svd_rank_improves` and constrained Transformer feasibility, but failed `pso_beats_equal_livg` and `transformer_learns_livg`, which is expected for a one-label, two-iteration wiring test.
+- Remaining risk:
+  - This run validates the pipeline integration, not paper-level reproduction performance.
+  - The full objective still requires scaling the label grid, using stronger PSO settings, and training Transformer longer.
+- Result type: pipeline wiring smoke run.
+
 ### 2026-06-14: reproduction status audit script
 
 - Result version: `results/20260614-1339/`
