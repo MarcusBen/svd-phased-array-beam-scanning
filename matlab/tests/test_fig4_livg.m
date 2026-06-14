@@ -108,3 +108,18 @@ constrainedMetrics = fig4_livg_variant_metrics(B, BhatEqual, KEqual, B, ...
     thetaGridDeg, scanAnglesDeg, 'cos', constrainedOpts);
 assert(isinf(constrainedMetrics.Objective));
 assert(~constrainedMetrics.Feasible);
+
+labelOpts = struct('SwarmSize', 4, 'Iterations', 3, 'AngleConvention', 'sin', ...
+    'KRegularizationWeight', 0.02, 'ConditionRegularizationWeight', 0.02, ...
+    'KConstraintMax', 20, 'MaxConditionNumberC', 50);
+[labelTable, historyTable] = fig4_surrogate_label_case(8, 24, 3, [2 3], labelOpts);
+assert(height(labelTable) == 2);
+assert(height(historyTable) == labelOpts.Iterations * 2);
+assert(isstring(historyTable.BestIndices));
+assert(all(labelTable.N == 8));
+assert(all(labelTable.M == 24));
+assert(all(labelTable.RankKeep == 3));
+assert(all(labelTable.PsoFeasible));
+assert(all(labelTable.PsoScore <= labelTable.EqualScore + 1e-9));
+assert(all(ismember({'EqualIndices', 'PsoIndices', 'PsoMaxAbsK', ...
+    'PsoConditionNumberC', 'PsoScore'}, labelTable.Properties.VariableNames)));

@@ -1,5 +1,37 @@
 # Research Log
 
+### 2026-06-14: surrogate PSO label smoke grid
+
+- Result version: `results/20260614-1037/`
+- Base commit: `114cdad`
+- Final commit: pending
+- What changed:
+  - Added `fig4_surrogate_label_case.m` to generate stability-aware PSO LIVG labels for a single `(N, M, rank)` case across multiple seeds.
+  - Added `run_fig4_surrogate_label_smoke.m` to run a small label-generation grid for `N = 16`, `M = 128`, ranks `[2, 4, 8]`, and seeds `[11, 17, 23]`.
+  - Stored PSO label metrics, convergence history, stability summaries, and a PNG-only summary figure.
+- Why:
+  - Previous diagnostics showed that useful labels require a stability-aware surrogate objective. This run checks whether that surrogate produces stable labels before scaling to Transformer training data.
+- Validation:
+  - MATLAB TDD check first failed because `fig4_surrogate_label_case` did not exist.
+  - A follow-up test exposed that numeric `BestIndices` history cannot be concatenated across ranks; history indices were changed to strings.
+  - Full MATLAB tests passed after implementation: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+- Important output files:
+  - `results/20260614-1037/images/fig4_surrogate_label_smoke.png`
+  - `results/20260614-1037/tables/fig4_surrogate_label_smoke_labels.csv`
+  - `results/20260614-1037/tables/fig4_surrogate_label_smoke_history.csv`
+  - `results/20260614-1037/tables/fig4_surrogate_label_smoke_stability.csv`
+  - `results/20260614-1037/data/fig4_surrogate_label_smoke.mat`
+  - `results/20260614-1037/logs/fig4_surrogate_label_smoke.log`
+- Observed result:
+  - `rank = 2`: equal-spacing was infeasible due to `max|K| = 37.242`; PSO found stable feasible label `[59 94]` for all three seeds.
+  - `rank = 4`: PSO found two close labels, `[15 46 77 110]` and `[17 48 79 112]`, with mean surrogate score improvement `0.00858058`.
+  - `rank = 8`: both equal-spacing and PSO were infeasible under `cond(C) < 50`, staying at `[1 19 37 55 74 92 110 128]` with `cond(C) = 98.6796`.
+  - No PDF files were produced in `results/20260614-1037/`.
+- Remaining risk:
+  - The surrogate labels are useful for stability-aware engineering reproduction, but they are not confirmed original-paper labels.
+  - The rank-8 threshold likely needs adjustment before full label generation.
+- Result type: small-grid smoke/proof-of-trend run, not a final benchmark.
+
 ### 2026-06-14: Fig.4 LIVG feasibility and stability constraints
 
 - Result version: `results/20260614-1026/`
