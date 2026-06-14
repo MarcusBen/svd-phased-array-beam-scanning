@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1057/`
 - Base commit: `162ff3e`
-- Final commit: pending
+- Final commit: `fa10289`
 - What changed:
   - Updated `fig4_surrogate_label_case.m` with rank-dependent default condition thresholds:
     `rank < 8` uses `cond(C) < 50`, while `rank >= 8` uses `cond(C) < 200`.

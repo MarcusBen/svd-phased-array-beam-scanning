@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1057`
 - Base commit: `162ff3e`
-- Final commit: pending
+- Final commit: `fa10289`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: adaptive condition-threshold defaults for surrogate label generation.
