@@ -1,5 +1,44 @@
 # Research Log
 
+### 2026-06-14: per-rank Transformer pipeline for ranks 2-4
+
+- Result version: `results/20260614-1419/`
+- Base commit: `ffa36a3`
+- Final commit: `TBD`
+- What changed:
+  - Added `scripts/combine_transformer_predictions.py` to merge per-rank prediction CSVs.
+  - Added `--per-rank-transformer` to the smoke pipeline so it can train/predict one Transformer per rank and then run the existing MATLAB evaluation/status steps.
+  - Added tests for per-rank pipeline expansion and CSV combination.
+  - Ran a full per-rank Transformer pipeline for ranks `2:4` with stronger PSO label settings.
+- Why:
+  - The previous mixed-rank model was ambiguous because the paper-style `128 x 32` input does not encode rank, while LIVG labels depend on rank. Per-rank training removes that ambiguity while preserving the original input shape.
+- Validation:
+  - `git diff --check` passed.
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 17 tests.
+  - MATLAB tests for Fig.3, Fig.4, composite figures, and reproduction trend diagnostics exited with status 0.
+  - PNG QA found all five generated PNG files nonblank and no PDF figures in `results/20260614-1419/`.
+- Important output files:
+  - `results/20260614-1419/RUN_NOTES.md`
+  - `results/20260614-1419/manifest.md`
+  - `results/20260614-1419/tables/fig4_transformer_beam_predictions.csv`
+  - `results/20260614-1419/tables/fig4_transformer_prediction_summary.csv`
+  - `results/20260614-1419/tables/reproduction_status_summary.csv`
+  - `results/20260614-1419/images/fig4_transformer_prediction_evaluation.png`
+  - `results/20260614-1419/data/transformer-rank-2/livg_transformer_smoke.pt`
+  - `results/20260614-1419/data/transformer-rank-3/livg_transformer_smoke.pt`
+  - `results/20260614-1419/data/transformer-rank-4/livg_transformer_smoke.pt`
+- Observed result:
+  - Rank-2 prediction reported `exact=4/12`, constrained exact `6/12`, and constrained mean overlap `0.750000`.
+  - Rank-3 prediction reported `exact=2/12`, constrained exact `2/12`, and constrained mean overlap `0.666667`.
+  - Rank-4 prediction reported `exact=8/12`, constrained exact `8/12`, and constrained mean overlap `0.875000`.
+  - The combined per-rank evaluation reported constrained Transformer feasibility `12/12` for ranks 2, 3, and 4.
+  - Overall constrained exact rate was `0.444444`, mean constrained overlap was `0.763889`, and the local reproduction-status audit passed the Transformer learning gate.
+- Remaining risk:
+  - This remains a method-level reproduction using local surrogate PSO labels, not original author labels.
+  - Rank 3 exact recovery is still weak, so a larger label grid or rank-conditioned model remains worth testing.
+  - The per-rank approach is faithful to the published input shape but differs from a single universal Transformer if the original paper trained one model across ranks.
+- Result type: per-rank Transformer proof-of-trend run, not final paper benchmark.
+
 ### 2026-06-14: rank-filter Transformer root-cause diagnostic
 
 - Result version: `results/20260614-1404/`

@@ -1,0 +1,55 @@
+# Results manifest
+
+- Result version: `20260614-1419`
+- Base commit: `ffa36a3`
+- Final commit: `TBD`
+- Worktree state: per-rank Transformer pipeline code changes
+
+## Files
+
+- `RUN_NOTES.md`: run purpose, command, parameters, observations, and validation.
+- `manifest.md`: this file.
+- `artifacts/pipeline_commands.sh`: expanded pipeline commands, including per-rank Transformer stages.
+- `artifacts/reproduction_status.md`: Markdown status audit.
+- `data/fig4_surrogate_label_dataset.mat`: MATLAB surrogate PSO label dataset.
+- `data/fig4_transformer_prediction_evaluation.mat`: MATLAB Transformer evaluation data.
+- `data/pipeline_config.json`: pipeline assumptions and parameter config.
+- `data/reproduction_trend_diagnostics.mat`: SVD/LIVG/PSO trend diagnostic data.
+- `data/transformer-rank-2/dataset_metadata.json`: rank-2 Transformer training metadata.
+- `data/transformer-rank-2/livg_transformer_smoke.pt`: rank-2 Transformer weights.
+- `data/transformer-rank-2/training_history.json`: rank-2 training history.
+- `data/transformer-rank-3/dataset_metadata.json`: rank-3 Transformer training metadata.
+- `data/transformer-rank-3/livg_transformer_smoke.pt`: rank-3 Transformer weights.
+- `data/transformer-rank-3/training_history.json`: rank-3 training history.
+- `data/transformer-rank-4/dataset_metadata.json`: rank-4 Transformer training metadata.
+- `data/transformer-rank-4/livg_transformer_smoke.pt`: rank-4 Transformer weights.
+- `data/transformer-rank-4/training_history.json`: rank-4 training history.
+- `images/fig3_composite_reproduction.png`: Fig.3 composite reproduction.
+- `images/fig4_pso_composite_reproduction.png`: Fig.4 PSO/LIVG composite reproduction.
+- `images/fig4_surrogate_label_dataset.png`: surrogate label dataset diagnostic.
+- `images/fig4_transformer_prediction_evaluation.png`: per-rank Transformer evaluation figure.
+- `images/reproduction_trend_diagnostics.png`: SVD, PSO, and Transformer trend diagnostic figure.
+- `logs/01_paper_style_composites.log`: MATLAB composite-figure log.
+- `logs/02_surrogate_label_dataset.log`: MATLAB surrogate-label generation log.
+- `logs/03_transformer_train_rank_2.log`: rank-2 Transformer training log.
+- `logs/03_transformer_train_rank_3.log`: rank-3 Transformer training log.
+- `logs/03_transformer_train_rank_4.log`: rank-4 Transformer training log.
+- `logs/04_transformer_predict_rank_2.log`: rank-2 prediction log.
+- `logs/04_transformer_predict_rank_3.log`: rank-3 prediction log.
+- `logs/04_transformer_predict_rank_4.log`: rank-4 prediction log.
+- `logs/04b_transformer_combine_per_rank.log`: CSV combination log.
+- `logs/05_transformer_evaluate.log`: MATLAB Transformer evaluation log.
+- `logs/06_trend_diagnostics.log`: trend diagnostics log.
+- `logs/07_reproduction_status.log`: reproduction-status audit log.
+- `tables/fig4_surrogate_label_dataset_history.csv`: PSO history table.
+- `tables/fig4_surrogate_label_dataset_labels.csv`: PSO label dataset.
+- `tables/fig4_surrogate_label_dataset_stability.csv`: label stability summary.
+- `tables/fig4_transformer_beam_predictions.csv`: combined per-rank Transformer predictions.
+- `tables/fig4_transformer_prediction_evaluation.csv`: MATLAB evaluation table.
+- `tables/fig4_transformer_prediction_summary.csv`: method/rank summary table.
+- `tables/fig4_transformer_rank_2_predictions.csv`: rank-2 Transformer predictions.
+- `tables/fig4_transformer_rank_3_predictions.csv`: rank-3 Transformer predictions.
+- `tables/fig4_transformer_rank_4_predictions.csv`: rank-4 Transformer predictions.
+- `tables/reproduction_livg_pso_trend.csv`: LIVG/PSO trend diagnostics.
+- `tables/reproduction_status_summary.csv`: project reproduction-status audit table.
+- `tables/reproduction_svd_rank_trend.csv`: SVD rank trend diagnostics.

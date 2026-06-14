@@ -1,0 +1,3 @@
+$ /Users/bbb/.local/bin/python3 /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/python/predict_transformer_livg.py --label-csv /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/tables/fig4_surrogate_label_dataset_labels.csv --model-path /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/data/transformer-rank-4/livg_transformer_smoke.pt --output-csv /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/tables/fig4_transformer_rank_4_predictions.csv --max-cases 12 --candidate-pool 128 --constrained-search beam --beam-width 4096 --rank-filter 4
+
+predicted=12 exact=8 mean_overlap=0.875000 constrained_exact=8 constrained_mean_overlap=0.875000

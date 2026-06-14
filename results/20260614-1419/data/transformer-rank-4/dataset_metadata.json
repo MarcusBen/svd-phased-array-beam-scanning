@@ -1,0 +1,134 @@
+[
+  {
+    "element_count": 8,
+    "max_scan_deg": 15.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 11,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 32 96 128]"
+  },
+  {
+    "element_count": 8,
+    "max_scan_deg": 15.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 17,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 32 96 128]"
+  },
+  {
+    "element_count": 8,
+    "max_scan_deg": 30.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 11,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 40 85 128]"
+  },
+  {
+    "element_count": 8,
+    "max_scan_deg": 30.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 17,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 40 85 128]"
+  },
+  {
+    "element_count": 12,
+    "max_scan_deg": 15.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 11,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 36 92 128]"
+  },
+  {
+    "element_count": 12,
+    "max_scan_deg": 15.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 17,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 36 92 128]"
+  },
+  {
+    "element_count": 12,
+    "max_scan_deg": 30.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 11,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[4 43 84 128]"
+  },
+  {
+    "element_count": 12,
+    "max_scan_deg": 30.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 17,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[4 43 84 128]"
+  },
+  {
+    "element_count": 16,
+    "max_scan_deg": 15.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 11,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 41 87 128]"
+  },
+  {
+    "element_count": 16,
+    "max_scan_deg": 15.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 17,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[1 41 87 128]"
+  },
+  {
+    "element_count": 16,
+    "max_scan_deg": 30.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 11,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[15 46 77 110]"
+  },
+  {
+    "element_count": 16,
+    "max_scan_deg": 30.0,
+    "rank": 4,
+    "scan_steps": 128,
+    "max_elements": 16,
+    "angle_convention": "sin",
+    "seed": 17,
+    "max_condition_number_c": 50.0,
+    "pso_indices": "[15 46 77 110]"
+  }
+]

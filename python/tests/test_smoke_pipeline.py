@@ -83,6 +83,48 @@ class SmokePipelineTests(unittest.TestCase):
         self.assertEqual(plan.assumptions["paper_known_parameters"]["fig3"]["rank"], 16)
         self.assertEqual(plan.assumptions["paper_known_parameters"]["fig4"]["N"], 16)
 
+    def test_build_pipeline_expands_transformer_steps_per_rank(self):
+        pipeline = load_pipeline_module()
+
+        plan = pipeline.build_pipeline_plan(
+            ROOT,
+            ROOT / "results" / "unit-per-rank",
+            max_cases=12,
+            epochs=180,
+            candidate_pool=128,
+            beam_width=4096,
+            per_rank_transformer="2:4",
+            label_rank_values="2:4",
+        )
+
+        self.assertEqual(
+            [step.name for step in plan.steps],
+            [
+                "paper-style-composites",
+                "surrogate-label-dataset",
+                "transformer-train-rank-2",
+                "transformer-predict-rank-2",
+                "transformer-train-rank-3",
+                "transformer-predict-rank-3",
+                "transformer-train-rank-4",
+                "transformer-predict-rank-4",
+                "transformer-combine-per-rank",
+                "transformer-evaluate",
+                "trend-diagnostics",
+                "reproduction-status",
+            ],
+        )
+        command_text = "\n".join(" ".join(step.command) for step in plan.steps)
+        self.assertIn("combine_transformer_predictions.py", command_text)
+        self.assertIn("transformer-rank-2", command_text)
+        self.assertIn("fig4_transformer_rank_2_predictions.csv", command_text)
+        self.assertIn("--rank-filter 2", command_text)
+        self.assertIn("--rank-filter 3", command_text)
+        self.assertIn("--rank-filter 4", command_text)
+        self.assertEqual(plan.model_path, ROOT / "results" / "unit-per-rank" / "data" / "transformer-rank-4" / "livg_transformer_smoke.pt")
+        self.assertEqual(plan.prediction_csv.name, "fig4_transformer_beam_predictions.csv")
+        self.assertEqual(plan.assumptions["engineering_assumptions"]["per_rank_transformer"], [2, 3, 4])
+
 
 if __name__ == "__main__":
     unittest.main()

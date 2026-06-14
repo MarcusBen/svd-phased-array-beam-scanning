@@ -42,6 +42,94 @@ class PipelinePlan:
     assumptions: dict[str, object]
 
 
+def parse_rank_values(value: str) -> list[int]:
+    value = value.strip()
+    if not value:
+        return []
+    if ":" in value:
+        start_text, end_text = value.split(":", 1)
+        start = int(start_text)
+        end = int(end_text)
+        if end < start:
+            raise ValueError("rank range end must be >= start")
+        return list(range(start, end + 1))
+    return [int(part.strip()) for part in value.split(",") if part.strip()]
+
+
+def build_train_command(
+    python_bin: Path,
+    root: Path,
+    label_csv: Path,
+    output_dir: Path,
+    *,
+    max_cases: int,
+    epochs: int,
+    positive_weight: str,
+    learning_rate: float,
+    seed: int,
+    label_smoothing_sigma: float,
+    rank_filter: int | None,
+) -> list[str]:
+    command = [
+        str(python_bin),
+        str(root / "python" / "train_transformer_livg.py"),
+        "--label-csv",
+        str(label_csv),
+        "--output-dir",
+        str(output_dir),
+        "--max-cases",
+        str(max_cases),
+        "--epochs",
+        str(epochs),
+        "--positive-weight",
+        positive_weight,
+        "--learning-rate",
+        str(learning_rate),
+        "--seed",
+        str(seed),
+        "--label-smoothing-sigma",
+        str(label_smoothing_sigma),
+    ]
+    if rank_filter is not None:
+        command.extend(["--rank-filter", str(rank_filter)])
+    return command
+
+
+def build_predict_command(
+    python_bin: Path,
+    root: Path,
+    label_csv: Path,
+    model_path: Path,
+    output_csv: Path,
+    *,
+    max_cases: int,
+    candidate_pool: int,
+    beam_width: int,
+    rank_filter: int | None,
+) -> list[str]:
+    command = [
+        str(python_bin),
+        str(root / "python" / "predict_transformer_livg.py"),
+        "--label-csv",
+        str(label_csv),
+        "--model-path",
+        str(model_path),
+        "--output-csv",
+        str(output_csv),
+        "--max-cases",
+        str(max_cases),
+        "--candidate-pool",
+        str(candidate_pool),
+        "--constrained-search",
+        "beam",
+        "--beam-width",
+        str(beam_width),
+    ]
+    if rank_filter is not None:
+        command.extend(["--rank-filter", str(rank_filter)])
+    return command
+
+
 def build_pipeline_plan(
     root: Path,
     result_dir: Path,
@@ -55,6 +143,7 @@ def build_pipeline_plan(
     seed: int = 7,
     label_smoothing_sigma: float = 0.0,
     rank_filter: int | None = None,
+    per_rank_transformer: str | None = None,
     label_n_values: str = "16",
     label_rank_values: str = "2:8",
     label_max_scan_deg_values: str = "30",
@@ -75,47 +164,7 @@ def build_pipeline_plan(
     prediction_csv = tables_dir / "fig4_transformer_beam_predictions.csv"
 
     matlab_prefix = f"addpath(genpath('{root / 'matlab'}'));"
-    train_command = [
-        str(python_bin),
-        str(root / "python" / "train_transformer_livg.py"),
-        "--label-csv",
-        str(label_csv),
-        "--output-dir",
-        str(model_dir),
-        "--max-cases",
-        str(max_cases),
-        "--epochs",
-        str(epochs),
-        "--positive-weight",
-        positive_weight,
-        "--learning-rate",
-        str(learning_rate),
-        "--seed",
-        str(seed),
-        "--label-smoothing-sigma",
-        str(label_smoothing_sigma),
-    ]
-    predict_command = [
-        str(python_bin),
-        str(root / "python" / "predict_transformer_livg.py"),
-        "--label-csv",
-        str(label_csv),
-        "--model-path",
-        str(model_path),
-        "--output-csv",
-        str(prediction_csv),
-        "--max-cases",
-        str(max_cases),
-        "--candidate-pool",
-        str(candidate_pool),
-        "--constrained-search",
-        "beam",
-        "--beam-width",
-        str(beam_width),
-    ]
-    if rank_filter is not None:
-        train_command.extend(["--rank-filter", str(rank_filter)])
-        predict_command.extend(["--rank-filter", str(rank_filter)])
+    rank_values = parse_rank_values(per_rank_transformer) if per_rank_transformer else []
     steps = [
         PipelineStep(
             name="paper-style-composites",
@@ -145,19 +194,110 @@ def build_pipeline_plan(
                 "LABEL_ITERATIONS": str(label_iterations),
             },
         ),
-        PipelineStep(
-            name="transformer-train",
-            command=train_command,
-            log_path=logs_dir / "03_transformer_train.log",
-            env={"PYTHONPATH": str(root / "python")},
-        ),
-        PipelineStep(
-            name="transformer-predict",
-            command=predict_command,
-            log_path=logs_dir / "04_transformer_predict.log",
-            env={"PYTHONPATH": str(root / "python")},
-        ),
-        PipelineStep(
+    ]
+    if rank_values:
+        per_rank_prediction_csvs = []
+        for rank in rank_values:
+            rank_model_dir = data_dir / f"transformer-rank-{rank}"
+            rank_model_path = rank_model_dir / "livg_transformer_smoke.pt"
+            rank_prediction_csv = tables_dir / f"fig4_transformer_rank_{rank}_predictions.csv"
+            per_rank_prediction_csvs.append(rank_prediction_csv)
+            model_dir = rank_model_dir
+            model_path = rank_model_path
+            steps.extend(
+                [
+                    PipelineStep(
+                        name=f"transformer-train-rank-{rank}",
+                        command=build_train_command(
+                            python_bin,
+                            root,
+                            label_csv,
+                            rank_model_dir,
+                            max_cases=max_cases,
+                            epochs=epochs,
+                            positive_weight=positive_weight,
+                            learning_rate=learning_rate,
+                            seed=seed,
+                            label_smoothing_sigma=label_smoothing_sigma,
+                            rank_filter=rank,
+                        ),
+                        log_path=logs_dir / f"03_transformer_train_rank_{rank}.log",
+                        env={"PYTHONPATH": str(root / "python")},
+                    ),
+                    PipelineStep(
+                        name=f"transformer-predict-rank-{rank}",
+                        command=build_predict_command(
+                            python_bin,
+                            root,
+                            label_csv,
+                            rank_model_path,
+                            rank_prediction_csv,
+                            max_cases=max_cases,
+                            candidate_pool=candidate_pool,
+                            beam_width=beam_width,
+                            rank_filter=rank,
+                        ),
+                        log_path=logs_dir / f"04_transformer_predict_rank_{rank}.log",
+                        env={"PYTHONPATH": str(root / "python")},
+                    ),
+                ]
+            )
+        steps.append(
+            PipelineStep(
+                name="transformer-combine-per-rank",
+                command=[
+                    str(python_bin),
+                    str(root / "scripts" / "combine_transformer_predictions.py"),
+                    "--output-csv",
+                    str(prediction_csv),
+                    *[str(path) for path in per_rank_prediction_csvs],
+                ],
+                log_path=logs_dir / "04b_transformer_combine_per_rank.log",
+                env={"PYTHONPATH": str(root / "python")},
+            )
+        )
+    else:
+        steps.extend(
+            [
+                PipelineStep(
+                    name="transformer-train",
+                    command=build_train_command(
+                        python_bin,
+                        root,
+                        label_csv,
+                        model_dir,
+                        max_cases=max_cases,
+                        epochs=epochs,
+                        positive_weight=positive_weight,
+                        learning_rate=learning_rate,
+                        seed=seed,
+                        label_smoothing_sigma=label_smoothing_sigma,
+                        rank_filter=rank_filter,
+                    ),
+                    log_path=logs_dir / "03_transformer_train.log",
+                    env={"PYTHONPATH": str(root / "python")},
+                ),
+                PipelineStep(
+                    name="transformer-predict",
+                    command=build_predict_command(
+                        python_bin,
+                        root,
+                        label_csv,
+                        model_path,
+                        prediction_csv,
+                        max_cases=max_cases,
+                        candidate_pool=candidate_pool,
+                        beam_width=beam_width,
+                        rank_filter=rank_filter,
+                    ),
+                    log_path=logs_dir / "04_transformer_predict.log",
+                    env={"PYTHONPATH": str(root / "python")},
+                ),
+            ]
+        )
+    steps.extend(
+        [
+            PipelineStep(
             name="transformer-evaluate",
             command=[
                 str(matlab_bin),
@@ -166,8 +306,8 @@ def build_pipeline_plan(
             ],
             log_path=logs_dir / "05_transformer_evaluate.log",
             env={"RESULT_DIR": str(result_dir), "PREDICTION_CSV": str(prediction_csv)},
-        ),
-        PipelineStep(
+            ),
+            PipelineStep(
             name="trend-diagnostics",
             command=[
                 str(matlab_bin),
@@ -176,8 +316,8 @@ def build_pipeline_plan(
             ],
             log_path=logs_dir / "06_trend_diagnostics.log",
             env={"RESULT_DIR": str(result_dir)},
-        ),
-        PipelineStep(
+            ),
+            PipelineStep(
             name="reproduction-status",
             command=[
                 str(python_bin),
@@ -187,8 +327,9 @@ def build_pipeline_plan(
             ],
             log_path=logs_dir / "07_reproduction_status.log",
             env={"PYTHONPATH": str(root / "python")},
-        ),
-    ]
+            ),
+        ]
+    )
     assumptions = {
         "scope": "Fig.3/Fig.4/Transformer smoke pipeline with trend diagnostics, not final benchmark",
         "physical_model": "ULA steering weights, truncated SVD, LIVG reconstruction and feasibility use project MATLAB/Python implementations.",
@@ -229,6 +370,7 @@ def build_pipeline_plan(
             "seed": seed,
             "label_smoothing_sigma": label_smoothing_sigma,
             "rank_filter": rank_filter,
+            "per_rank_transformer": rank_values,
             "decoding": f"Beam constrained decoding uses candidate_pool={candidate_pool}, beam_width={beam_width}.",
         },
     }
@@ -288,6 +430,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--label-smoothing-sigma", type=float, default=0.0)
     parser.add_argument("--rank-filter", type=int)
+    parser.add_argument("--per-rank-transformer")
     parser.add_argument("--label-n-values", default="16")
     parser.add_argument("--label-rank-values", default="2:8")
     parser.add_argument("--label-max-scan-deg-values", default="30")
@@ -315,6 +458,7 @@ def main() -> int:
         seed=args.seed,
         label_smoothing_sigma=args.label_smoothing_sigma,
         rank_filter=args.rank_filter,
+        per_rank_transformer=args.per_rank_transformer,
         label_n_values=args.label_n_values,
         label_rank_values=args.label_rank_values,
         label_max_scan_deg_values=args.label_max_scan_deg_values,
