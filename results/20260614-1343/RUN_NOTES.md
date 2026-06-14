@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1343`
 - Base commit: `27dfad3`
-- Final commit: `TBD`
+- Final commit: `d1c40fc`
 - Worktree state before run:
   - Modified pipeline integration files in this batch.
   - Existing untracked source paper/report files under `docs/` were left untouched.
