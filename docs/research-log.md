@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1037/`
 - Base commit: `114cdad`
-- Final commit: pending
+- Final commit: `e2b2f6e`
 - What changed:
   - Added `fig4_surrogate_label_case.m` to generate stability-aware PSO LIVG labels for a single `(N, M, rank)` case across multiple seeds.
   - Added `run_fig4_surrogate_label_smoke.m` to run a small label-generation grid for `N = 16`, `M = 128`, ranks `[2, 4, 8]`, and seeds `[11, 17, 23]`.

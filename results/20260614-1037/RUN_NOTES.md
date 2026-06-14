@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1037`
 - Base commit: `114cdad`
-- Final commit: pending
+- Final commit: `e2b2f6e`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: surrogate PSO label case generator and small-grid smoke script.
