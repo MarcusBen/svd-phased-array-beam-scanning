@@ -1,5 +1,36 @@
 # Research Log
 
+### 2026-06-14: Fig.4 LIVG feasibility and stability constraints
+
+- Result version: `results/20260614-1026/`
+- Base commit: `e0ca19e`
+- Final commit: pending
+- What changed:
+  - Added `fig4_livg_feasibility.m` to compute `rank(C)`, `cond(C)`, singular values, `max|K|`, and feasibility flags.
+  - Extended `fig4_livg_variant_metrics.m` so hard objective constraints can include full-rank, condition-number, singular-value, and K-range checks.
+  - Added `run_fig4_livg_constraint_diagnostic.m` to compare pure hard constraints with light K/conditioning regularizers.
+- Why:
+  - Previous diagnostics showed that the public Eq. (6)-style objective is too flat under several plausible interpretations. This run tests whether feasibility and stability constraints can produce more useful PSO labels.
+- Validation:
+  - MATLAB TDD check first failed because `fig4_livg_feasibility` did not exist.
+  - Full MATLAB tests passed after implementation: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+- Important output files:
+  - `results/20260614-1026/images/fig4_livg_constraint_diagnostic.png`
+  - `results/20260614-1026/tables/fig4_livg_constraint_summary.csv`
+  - `results/20260614-1026/tables/fig4_livg_constraint_random_samples.csv`
+  - `results/20260614-1026/data/fig4_livg_constraint_diagnostic.mat`
+  - `results/20260614-1026/logs/fig4_livg_constraint_diagnostic.log`
+- Observed result:
+  - Pure hard feasibility constraints still selected equal-spacing indices `[1 43 86 128]`.
+  - With a light `max|K|` regularizer, PSO selected `[16 46 77 110]`, reduced `max|K|` from `1.7984` to `1.0007`, and reduced `cond(C)` from `2.8978` to `1.0471`.
+  - With both `max|K|` and `cond(C)` regularizers, PSO selected `[14 45 76 109]`, with `max|K| = 1.0084` and `cond(C) = 1.0356`.
+  - The raw beam objective stayed `0.2359375`; separation came from the stability-aware tie-breaker, not the public main-lobe objective alone.
+  - No PDF files were produced in `results/20260614-1026/`.
+- Remaining risk:
+  - The stability regularizer is an engineering reconstruction choice, not confirmed as the original authors' hidden objective.
+  - Before Transformer training, we should decide whether to treat the regularized PSO output as an explicit surrogate-label objective and document that limitation.
+- Result type: diagnostic/proof-of-trend run, not a final benchmark.
+
 ### 2026-06-14: Fig.4 objective variant diagnostic
 
 - Result version: `results/20260614-1019/`

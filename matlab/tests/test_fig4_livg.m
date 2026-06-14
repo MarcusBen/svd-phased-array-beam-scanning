@@ -82,3 +82,29 @@ customScoreOpts = struct('SwarmSize', 5, 'Iterations', 3, 'Seed', 5, ...
     thetaGridDeg, scanAnglesDeg, customScoreOpts);
 assert(numel(customIdx) == rankKeep);
 assert(customHistory.BestScore(end) <= customHistory.BestScore(1) + 1e-12);
+
+feasibilityOpts = struct('KConstraintMax', 0.1, 'MaxConditionNumberC', 10, ...
+    'RequireFullRankC', true);
+feasibleInfo = fig4_livg_feasibility(CEqual, KEqual, rankKeep, feasibilityOpts);
+assert(isfield(feasibleInfo, 'RankC'));
+assert(isfield(feasibleInfo, 'ConditionNumberC'));
+assert(isfield(feasibleInfo, 'Feasible'));
+assert(~feasibleInfo.KConstraintSatisfied);
+assert(~feasibleInfo.Feasible);
+
+duplicateC = CEqual;
+duplicateC(:, end) = duplicateC(:, 1);
+rankInfo = fig4_livg_feasibility(duplicateC, KEqual, rankKeep, ...
+    struct('KConstraintMax', inf, 'RequireFullRankC', true));
+assert(rankInfo.RankC < rankKeep);
+assert(~rankInfo.RankConstraintSatisfied);
+assert(~rankInfo.Feasible);
+
+constrainedOpts = struct('PatternNormalization', 'column', ...
+    'AmplitudeScale', 'linear', 'KConstraintMode', 'hard', ...
+    'KConstraintMax', inf, 'SelectedMatrixC', duplicateC, ...
+    'RequireFullRankC', true);
+constrainedMetrics = fig4_livg_variant_metrics(B, BhatEqual, KEqual, B, ...
+    thetaGridDeg, scanAnglesDeg, 'cos', constrainedOpts);
+assert(isinf(constrainedMetrics.Objective));
+assert(~constrainedMetrics.Feasible);
