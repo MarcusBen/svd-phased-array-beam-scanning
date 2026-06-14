@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1404`
 - Base commit: `7d7490d`
-- Final commit: `TBD`
+- Final commit: `0476022`
 - Worktree state before run:
   - Modified Python Transformer training, prediction, pipeline, status-summary, and test files.
   - Untracked `docs/s44172-026-00588-6.pdf`, Word report, and report-check PDF were left unrelated to this run.

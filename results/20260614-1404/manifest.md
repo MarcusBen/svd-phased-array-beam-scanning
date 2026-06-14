@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1404`
 - Base commit: `7d7490d`
-- Final commit: `TBD`
+- Final commit: `0476022`
 - Worktree state: code changes for rank-filter Transformer diagnostic
 
 ## Files

@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1404/`
 - Base commit: `7d7490d`
-- Final commit: `TBD`
+- Final commit: `0476022`
 - What changed:
   - Added a `--rank-filter` option to Transformer training and prediction.
   - Added rank-filter wiring to the one-command smoke pipeline.
