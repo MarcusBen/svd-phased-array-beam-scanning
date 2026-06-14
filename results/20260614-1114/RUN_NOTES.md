@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1114`
 - Base commit: `ab3e21f`
-- Final commit: pending
+- Final commit: `42378f0`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: Transformer prediction export and MATLAB prediction evaluation.

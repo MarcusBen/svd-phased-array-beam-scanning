@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1114/`
 - Base commit: `ab3e21f`
-- Final commit: pending
+- Final commit: `42378f0`
 - What changed:
   - Added Python top-k prediction helpers and `predict_transformer_livg.py` to export Transformer-predicted LIVG indices.
   - Added `fig4_evaluate_transformer_predictions.m` and `run_fig4_transformer_prediction_evaluation.m` to evaluate Equal, PSO, and Transformer labels with the same surrogate score and stability metrics.
