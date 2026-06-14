@@ -1,0 +1,10 @@
+$ /Applications/MATLAB_R2026a.app/bin/matlab -batch addpath(genpath('/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/matlab')); run('/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/matlab/run_fig4_surrogate_label_dataset.m')
+
+rank=2 threshold=50 feasible=3/3 unique=1
+rank=3 threshold=50 feasible=3/3 unique=3
+rank=4 threshold=50 feasible=3/3 unique=2
+rank=5 threshold=50 feasible=3/3 unique=3
+rank=6 threshold=50 feasible=3/3 unique=1
+rank=7 threshold=50 feasible=3/3 unique=2
+rank=8 threshold=200 feasible=3/3 unique=1
+Fig.4 surrogate label dataset generation complete.

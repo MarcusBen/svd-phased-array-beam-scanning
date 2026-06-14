@@ -1,5 +1,42 @@
 # Research Log
 
+### 2026-06-14: reproducible Fig.4/Transformer smoke pipeline
+
+- Result version: `results/20260614-1257/`
+- Base commit: `203ceb7`
+- Final commit: pending
+- What changed:
+  - Added `scripts/run_smoke_pipeline.py`, a single-command smoke pipeline for surrogate PSO label generation, Transformer training, Transformer prediction, and MATLAB LIVG evaluation.
+  - Added `python/tests/test_smoke_pipeline.py` to verify the pipeline step order and key output paths.
+  - The pipeline writes `data/pipeline_config.json` and `artifacts/pipeline_commands.sh` so parameter choices and assumptions are auditable.
+- Why:
+  - The project goal requires a repeatable workflow: generated data -> SVD/LIVG/PSO labels -> Transformer training -> prediction evaluation -> PNG/table outputs. Before improving model quality further, the current chain needs to be reproducible with one command.
+- Validation:
+  - Python TDD check first failed because `scripts/run_smoke_pipeline.py` did not exist.
+  - Python tests passed: `8` tests.
+  - MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+  - Both generated PNGs were nonblank and the result folder contains no PDF files.
+- Important output files:
+  - `results/20260614-1257/artifacts/pipeline_commands.sh`
+  - `results/20260614-1257/data/pipeline_config.json`
+  - `results/20260614-1257/images/fig4_surrogate_label_dataset.png`
+  - `results/20260614-1257/images/fig4_transformer_prediction_evaluation.png`
+  - `results/20260614-1257/tables/fig4_surrogate_label_dataset_labels.csv`
+  - `results/20260614-1257/tables/fig4_transformer_beam_predictions.csv`
+  - `results/20260614-1257/tables/fig4_transformer_prediction_summary.csv`
+  - `results/20260614-1257/logs/00_pipeline_driver.log`
+- Observed result:
+  - Surrogate PSO label generation produced feasible labels for ranks `2:8`, with every rank having `3 / 3` feasible seeds.
+  - Transformer smoke training loss decreased from `0.795562` to `0.489480` over 3 epochs.
+  - Transformer prediction quality remained poor: `0 / 21` exact matches, mean overlap `0.023810`, and constrained mean overlap `0.023810`.
+  - Constrained predictions were feasible for ranks 2, 3, and 4, but remained infeasible for ranks 5, 6, 7, and 8.
+- Remaining risk:
+  - This is a reproducibility pipeline, not proof that the Transformer reproduces the paper result.
+  - Fig.3 is still outside this one-command pipeline.
+  - PSO labels remain a documented surrogate because the original objective/constraints/code are not public.
+  - The next step should either scale surrogate label data/training or add a stronger PSO-score-aware decoder.
+- Result type: reproducible smoke pipeline, not a final benchmark.
+
 ### 2026-06-14: beam-search constrained Transformer decoding
 
 - Result version: `results/20260614-1132/`

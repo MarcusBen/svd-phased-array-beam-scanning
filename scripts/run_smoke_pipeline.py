@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Run the reproducible Fig.4/Transformer smoke pipeline.
+
+The pipeline connects the method-level chain used in this project:
+MATLAB surrogate PSO labels -> Transformer smoke training -> Transformer
+prediction -> MATLAB LIVG evaluation. It is intentionally a smoke workflow,
+not a final benchmark.
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import subprocess
+import sys
+from typing import Mapping
+
+
+DEFAULT_MATLAB = Path("/Applications/MATLAB_R2026a.app/bin/matlab")
+DEFAULT_PYTHON = Path("/Users/bbb/.local/bin/python3")
+
+
+@dataclass(frozen=True)
+class PipelineStep:
+    name: str
+    command: list[str]
+    log_path: Path
+    env: dict[str, str]
+
+
+@dataclass(frozen=True)
+class PipelinePlan:
+    root: Path
+    result_dir: Path
+    label_csv: Path
+    model_dir: Path
+    model_path: Path
+    prediction_csv: Path
+    steps: list[PipelineStep]
+    assumptions: dict[str, object]
+
+
+def build_pipeline_plan(
+    root: Path,
+    result_dir: Path,
+    *,
+    max_cases: int,
+    epochs: int,
+    candidate_pool: int,
+    beam_width: int,
+    matlab_bin: Path = DEFAULT_MATLAB,
+    python_bin: Path = DEFAULT_PYTHON,
+) -> PipelinePlan:
+    root = root.resolve()
+    result_dir = result_dir.resolve()
+    tables_dir = result_dir / "tables"
+    data_dir = result_dir / "data"
+    logs_dir = result_dir / "logs"
+    label_csv = tables_dir / "fig4_surrogate_label_dataset_labels.csv"
+    model_dir = data_dir / "transformer-smoke"
+    model_path = model_dir / "livg_transformer_smoke.pt"
+    prediction_csv = tables_dir / "fig4_transformer_beam_predictions.csv"
+
+    matlab_prefix = f"addpath(genpath('{root / 'matlab'}'));"
+    steps = [
+        PipelineStep(
+            name="surrogate-label-dataset",
+            command=[
+                str(matlab_bin),
+                "-batch",
+                f"{matlab_prefix} run('{root / 'matlab' / 'run_fig4_surrogate_label_dataset.m'}')",
+            ],
+            log_path=logs_dir / "01_surrogate_label_dataset.log",
+            env={"RESULT_DIR": str(result_dir)},
+        ),
+        PipelineStep(
+            name="transformer-train",
+            command=[
+                str(python_bin),
+                str(root / "python" / "train_transformer_livg.py"),
+                "--label-csv",
+                str(label_csv),
+                "--output-dir",
+                str(model_dir),
+                "--max-cases",
+                str(max_cases),
+                "--epochs",
+                str(epochs),
+            ],
+            log_path=logs_dir / "02_transformer_train.log",
+            env={"PYTHONPATH": str(root / "python")},
+        ),
+        PipelineStep(
+            name="transformer-predict",
+            command=[
+                str(python_bin),
+                str(root / "python" / "predict_transformer_livg.py"),
+                "--label-csv",
+                str(label_csv),
+                "--model-path",
+                str(model_path),
+                "--output-csv",
+                str(prediction_csv),
+                "--max-cases",
+                str(max_cases),
+                "--candidate-pool",
+                str(candidate_pool),
+                "--constrained-search",
+                "beam",
+                "--beam-width",
+                str(beam_width),
+            ],
+            log_path=logs_dir / "03_transformer_predict.log",
+            env={"PYTHONPATH": str(root / "python")},
+        ),
+        PipelineStep(
+            name="transformer-evaluate",
+            command=[
+                str(matlab_bin),
+                "-batch",
+                f"{matlab_prefix} run('{root / 'matlab' / 'run_fig4_transformer_prediction_evaluation.m'}')",
+            ],
+            log_path=logs_dir / "04_transformer_evaluate.log",
+            env={"RESULT_DIR": str(result_dir), "PREDICTION_CSV": str(prediction_csv)},
+        ),
+    ]
+    assumptions = {
+        "scope": "Fig.4/Transformer smoke pipeline, not final benchmark",
+        "physical_model": "ULA steering weights, truncated SVD, LIVG reconstruction and feasibility use project MATLAB/Python implementations.",
+        "paper_known_parameters": {
+            "N": 16,
+            "M": 128,
+            "ranks": "2:8",
+            "pso_iterations": 200,
+            "k_constraint_max": 20,
+            "transformer_input_shape": "128 x 32 real/imag padded matrix",
+        },
+        "engineering_assumptions": {
+            "surrogate_objective": "Stability-aware PSO label objective because the paper does not publish full objective/constraints.",
+            "training": f"Smoke training uses max_cases={max_cases}, epochs={epochs}.",
+            "decoding": f"Beam constrained decoding uses candidate_pool={candidate_pool}, beam_width={beam_width}.",
+        },
+    }
+    return PipelinePlan(root, result_dir, label_csv, model_dir, model_path, prediction_csv, steps, assumptions)
+
+
+def ensure_layout(result_dir: Path) -> None:
+    for child in ["images", "tables", "data", "logs", "artifacts"]:
+        (result_dir / child).mkdir(parents=True, exist_ok=True)
+
+
+def write_plan_files(plan: PipelinePlan) -> None:
+    ensure_layout(plan.result_dir)
+    (plan.result_dir / "data" / "pipeline_config.json").write_text(
+        json.dumps(plan.assumptions, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    command_lines = []
+    for step in plan.steps:
+        env_text = " ".join(f"{key}={value!r}" for key, value in step.env.items())
+        command_lines.append(f"# {step.name}\n{env_text} {' '.join(step.command)}\n")
+    (plan.result_dir / "artifacts" / "pipeline_commands.sh").write_text(
+        "\n".join(command_lines),
+        encoding="utf-8",
+    )
+
+
+def run_step(step: PipelineStep, *, cwd: Path, base_env: Mapping[str, str]) -> None:
+    env = dict(base_env)
+    env.update(step.env)
+    step.log_path.parent.mkdir(parents=True, exist_ok=True)
+    with step.log_path.open("w", encoding="utf-8") as log_handle:
+        log_handle.write("$ " + " ".join(step.command) + "\n\n")
+        log_handle.flush()
+        completed = subprocess.run(
+            step.command,
+            cwd=cwd,
+            env=env,
+            stdout=log_handle,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
+        )
+    if completed.returncode != 0:
+        raise RuntimeError(f"{step.name} failed with exit code {completed.returncode}; see {step.log_path}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--result-dir", type=Path, required=True)
+    parser.add_argument("--max-cases", type=int, default=21)
+    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--candidate-pool", type=int, default=128)
+    parser.add_argument("--beam-width", type=int, default=4096)
+    parser.add_argument("--matlab-bin", type=Path, default=DEFAULT_MATLAB)
+    parser.add_argument("--python-bin", type=Path, default=DEFAULT_PYTHON)
+    parser.add_argument("--dry-run", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    root = Path(__file__).resolve().parents[1]
+    plan = build_pipeline_plan(
+        root,
+        args.result_dir,
+        max_cases=args.max_cases,
+        epochs=args.epochs,
+        candidate_pool=args.candidate_pool,
+        beam_width=args.beam_width,
+        matlab_bin=args.matlab_bin,
+        python_bin=args.python_bin,
+    )
+    write_plan_files(plan)
+    for step in plan.steps:
+        print(f"[{step.name}] {' '.join(step.command)}")
+        if not args.dry_run:
+            run_step(step, cwd=root, base_env=dict(**__import__("os").environ))
+    print(f"Pipeline complete: {plan.result_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
