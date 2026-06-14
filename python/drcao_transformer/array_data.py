@@ -9,7 +9,9 @@ baseline.
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Iterable
 
 import numpy as np
@@ -25,6 +27,16 @@ class ArrayCase:
     scan_steps: int = 128
     max_elements: int = 16
     angle_convention: str = "sin"
+
+
+@dataclass(frozen=True)
+class SurrogateLabelRow:
+    """One MATLAB-generated surrogate PSO label row."""
+
+    case: ArrayCase
+    indices: np.ndarray
+    target: np.ndarray
+    metadata: dict
 
 
 def _angle_projection(angle_deg: np.ndarray, convention: str) -> np.ndarray:
@@ -73,6 +85,57 @@ def indices_to_multihot(indices: np.ndarray, scan_steps: int = 128) -> np.ndarra
     target = np.zeros(scan_steps, dtype=np.float32)
     target[np.asarray(indices, dtype=np.int64)] = 1.0
     return target
+
+
+def _parse_matlab_indices(value: str) -> np.ndarray:
+    """Parse MATLAB-style one-based index strings like ``[15 46 77 110]``."""
+
+    stripped = value.strip().strip("[]")
+    if not stripped:
+        return np.array([], dtype=np.int64)
+    return np.array([int(part) - 1 for part in stripped.replace(",", " ").split()], dtype=np.int64)
+
+
+def load_surrogate_label_csv(path: str | Path) -> list[SurrogateLabelRow]:
+    """Load MATLAB surrogate PSO labels as Transformer training rows.
+
+    The MATLAB label tables store one-based ``PsoIndices``. This loader
+    converts them to zero-based indices and creates multi-hot targets.
+    """
+
+    rows: list[SurrogateLabelRow] = []
+    with Path(path).open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        for raw in reader:
+            scan_steps = int(raw.get("M") or raw.get("ScanSteps") or 128)
+            element_count = int(raw.get("N") or raw.get("ElementCount"))
+            rank = int(raw.get("RankKeep") or raw.get("Rank"))
+            max_scan_deg = float(raw.get("MaxScanDeg") or 30.0)
+            angle_convention = raw.get("AngleConvention") or "sin"
+            indices = _parse_matlab_indices(raw["PsoIndices"])
+            case = ArrayCase(
+                element_count=element_count,
+                max_scan_deg=max_scan_deg,
+                rank=rank,
+                scan_steps=scan_steps,
+                angle_convention=angle_convention,
+            )
+            metadata = {
+                "seed": int(raw["Seed"]) if raw.get("Seed") else None,
+                "max_condition_number_c": float(raw["MaxConditionNumberC"])
+                if raw.get("MaxConditionNumberC")
+                else None,
+                "pso_indices": raw["PsoIndices"],
+            }
+            rows.append(
+                SurrogateLabelRow(
+                    case=case,
+                    indices=indices,
+                    target=indices_to_multihot(indices, scan_steps),
+                    metadata=metadata,
+                )
+            )
+    return rows
 
 
 def iter_paper_cases(

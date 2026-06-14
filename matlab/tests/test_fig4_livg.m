@@ -120,6 +120,8 @@ assert(all(labelTable.MaxConditionNumberC == 50));
 assert(all(labelTable.N == 8));
 assert(all(labelTable.M == 24));
 assert(all(labelTable.RankKeep == 3));
+assert(all(labelTable.MaxScanDeg == 30));
+assert(all(labelTable.AngleConvention == "sin"));
 assert(all(labelTable.PsoFeasible));
 assert(all(labelTable.PsoScore <= labelTable.EqualScore + 1e-9));
 assert(all(ismember({'EqualIndices', 'PsoIndices', 'PsoMaxAbsK', ...

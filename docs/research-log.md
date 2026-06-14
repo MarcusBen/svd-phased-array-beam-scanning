@@ -1,5 +1,39 @@
 # Research Log
 
+### 2026-06-14: surrogate label dataset connected to Transformer
+
+- Result version: `results/20260614-1107/`
+- Base commit: `3f632e8`
+- Final commit: pending
+- What changed:
+  - Added `run_fig4_surrogate_label_dataset.m` to generate a medium-scale MATLAB surrogate PSO label dataset for `N = 16`, ranks `2:8`, and seeds `[11, 17, 23]`.
+  - Extended `fig4_surrogate_label_case.m` output metadata with `MaxScanDeg` and `AngleConvention` so exported CSV labels are self-describing.
+  - Added Python `load_surrogate_label_csv` support for MATLAB-generated `PsoIndices`, converting one-based MATLAB indices to zero-based Transformer multi-hot labels.
+  - Updated `train_transformer_livg.py` with `--label-csv` so Transformer smoke training can use surrogate PSO labels instead of equal-spacing labels.
+- Why:
+  - The project goal requires connecting PSO/LIVG label generation to Transformer prediction. Prior Transformer training only used equal-spacing smoke labels.
+- Validation:
+  - Python TDD check first failed because `load_surrogate_label_csv` did not exist.
+  - MATLAB TDD check first failed because the label table did not expose `MaxScanDeg`.
+  - Full Python data tests passed.
+  - Full MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+  - Transformer surrogate-label smoke training completed for 21 cases and 3 epochs.
+- Important output files:
+  - `results/20260614-1107/images/fig4_surrogate_label_dataset.png`
+  - `results/20260614-1107/tables/fig4_surrogate_label_dataset_labels.csv`
+  - `results/20260614-1107/tables/fig4_surrogate_label_dataset_stability.csv`
+  - `results/20260614-1107/data/transformer-surrogate-smoke/livg_transformer_smoke.pt`
+  - `results/20260614-1107/data/transformer-surrogate-smoke/training_history.json`
+  - `results/20260614-1107/logs/transformer_surrogate_train_smoke.log`
+- Observed result:
+  - MATLAB generated 21 feasible surrogate PSO label rows across ranks `2:8`.
+  - Transformer smoke training loss decreased from `0.64864665` to `0.40000942` over 3 epochs using the surrogate labels.
+  - No PDF files were produced in `results/20260614-1107/`.
+- Remaining risk:
+  - The surrogate label dataset is still small and only covers `N = 16`, max scan `30 deg`.
+  - The model has not yet been evaluated by reconstructing LIVG from predicted labels; this run only proves the label-to-training path.
+- Result type: medium-scale surrogate label and Transformer smoke run, not a final benchmark.
+
 ### 2026-06-14: adaptive-threshold surrogate label smoke
 
 - Result version: `results/20260614-1057/`

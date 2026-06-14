@@ -1,4 +1,6 @@
 import unittest
+import tempfile
+from pathlib import Path
 
 import numpy as np
 
@@ -8,6 +10,7 @@ from drcao_transformer.array_data import (
     equal_livg_indices,
     indices_to_multihot,
     iter_paper_cases,
+    load_surrogate_label_csv,
 )
 
 
@@ -32,6 +35,24 @@ class TransformerDataTests(unittest.TestCase):
         self.assertEqual(first.max_scan_deg, 5.0)
         self.assertEqual(first.element_count, 4)
         self.assertEqual(first.rank, 2)
+
+    def test_load_surrogate_label_csv_uses_pso_indices(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "labels.csv"
+            path.write_text(
+                "N,M,RankKeep,MaxScanDeg,AngleConvention,Seed,PsoIndices\n"
+                "16,128,4,30,sin,11,[15 46 77 110]\n",
+                encoding="utf-8",
+            )
+
+            rows = load_surrogate_label_csv(path)
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].case, ArrayCase(element_count=16, max_scan_deg=30.0, rank=4))
+        self.assertEqual(rows[0].indices.tolist(), [14, 45, 76, 109])
+        self.assertEqual(rows[0].target.shape, (128,))
+        self.assertEqual(float(rows[0].target.sum()), 4.0)
+        self.assertEqual(rows[0].metadata["seed"], 11)
 
 
 if __name__ == "__main__":

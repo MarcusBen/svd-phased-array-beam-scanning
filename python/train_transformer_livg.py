@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Smoke-train a Transformer for DRCAO-PAA LIVG selection.
 
-This script uses equal-spacing LIVG labels as a baseline unless optimized PSO
-labels are added later. It is intended to verify the data/model path, not to
+This script can use equal-spacing LIVG labels as a baseline or MATLAB-generated
+surrogate PSO labels. It is intended to verify the data/model path, not to
 claim paper-level Transformer performance.
 """
 
@@ -18,7 +18,13 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from drcao_transformer.array_data import build_weight_features, equal_livg_indices, indices_to_multihot, iter_paper_cases
+from drcao_transformer.array_data import (
+    build_weight_features,
+    equal_livg_indices,
+    indices_to_multihot,
+    iter_paper_cases,
+    load_surrogate_label_csv,
+)
 from drcao_transformer.model import build_model, require_torch
 
 
@@ -27,6 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-cases", type=int, default=48)
     parser.add_argument("--epochs", type=int, default=2)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--label-csv", type=Path)
     return parser.parse_args()
 
 
@@ -38,14 +45,24 @@ def main() -> int:
         print(str(exc), file=sys.stderr)
         return 2
 
-    cases = list(iter_paper_cases())[: args.max_cases]
     features = []
     targets = []
     metadata = []
-    for case in cases:
-        features.append(build_weight_features(case))
-        targets.append(indices_to_multihot(equal_livg_indices(case.scan_steps, case.rank), case.scan_steps))
-        metadata.append(case.__dict__)
+    if args.label_csv:
+        label_rows = load_surrogate_label_csv(args.label_csv)[: args.max_cases]
+        for row in label_rows:
+            features.append(build_weight_features(row.case))
+            targets.append(row.target)
+            metadata.append({**row.case.__dict__, **row.metadata})
+    else:
+        cases = list(iter_paper_cases())[: args.max_cases]
+        for case in cases:
+            features.append(build_weight_features(case))
+            targets.append(indices_to_multihot(equal_livg_indices(case.scan_steps, case.rank), case.scan_steps))
+            metadata.append(case.__dict__)
+
+    if not features:
+        raise ValueError("No training cases were loaded.")
 
     x = torch.tensor(np.stack(features), dtype=torch.float32)
     y = torch.tensor(np.stack(targets), dtype=torch.float32)
