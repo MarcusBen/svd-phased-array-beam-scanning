@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1314`
 - Base commit: `800ce0b`
-- Final commit: pending
+- Final commit: `10d1807`
 - Result type: trend-diagnostic smoke pipeline, not a final benchmark
 
 ## Git Status Before Run

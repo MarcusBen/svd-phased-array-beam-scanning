@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1314/`
 - Base commit: `800ce0b`
-- Final commit: pending
+- Final commit: `10d1807`
 - What changed:
   - Added `fig_reproduction_trend_diagnostics.m` and `run_reproduction_trend_diagnostics.m`.
   - Added `matlab/tests/test_reproduction_trend_diagnostics.m`.
