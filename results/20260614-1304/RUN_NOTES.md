@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1304`
 - Base commit: `cdbd5f2`
-- Final commit: pending
+- Final commit: `45d8bb3`
 - Result type: reproducible Fig.3/Fig.4/Transformer smoke pipeline, not a final benchmark
 
 ## Git Status Before Run

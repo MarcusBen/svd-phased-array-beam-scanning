@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1304/`
 - Base commit: `cdbd5f2`
-- Final commit: pending
+- Final commit: `45d8bb3`
 - What changed:
   - Updated `fig_make_paper_style_composites.m` so `RESULT_DIR` redirects composite figure output into the current versioned result directory.
   - Added a `paper-style-composites` stage to `scripts/run_smoke_pipeline.py`, before surrogate label generation and Transformer steps.
