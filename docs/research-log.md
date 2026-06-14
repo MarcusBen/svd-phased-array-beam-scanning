@@ -447,6 +447,45 @@
   - The very large objective tail indicates some random LIVG choices are numerically poor or penalty-dominated, so optimized label generation should use hard feasibility filtering and component-level diagnostics.
 - Result type: diagnostic/proof-of-trend run, not a final benchmark.
 
+### 2026-06-14: expanded grid with paper-style PSO settings
+
+- Result version: `results/20260614-1347/`
+- Base commit: `cc97c2c`
+- Final commit: `TBD`
+- What changed:
+  - No source-code behavior change in this run.
+  - Ran the integrated pipeline with `20` PSO particles and `200` iterations on the expanded 36-label grid.
+  - Trained the Transformer for 120 epochs with positive-class weighting.
+- Why:
+  - The prior expanded-grid run used lighter PSO settings. This run checks the same reproducible path with the currently known paper-style PSO parameters.
+- Validation:
+  - The pipeline completed through the integrated `reproduction-status` step.
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 10 tests.
+  - MATLAB tests for Fig.3, Fig.4, composite figures, and trend diagnostics exited with status 0.
+  - Generated PNG files were checked as nonblank; no PDF files were generated.
+- Important output files:
+  - `results/20260614-1347/RUN_NOTES.md`
+  - `results/20260614-1347/manifest.md`
+  - `results/20260614-1347/data/pipeline_config.json`
+  - `results/20260614-1347/tables/fig4_surrogate_label_dataset_stability.csv`
+  - `results/20260614-1347/tables/fig4_transformer_beam_predictions.csv`
+  - `results/20260614-1347/tables/reproduction_status_summary.csv`
+  - `results/20260614-1347/artifacts/reproduction_status.md`
+- Observed result:
+  - `svd_rank_improves`: pass.
+  - `pso_beats_equal_livg`: pass.
+  - `transformer_outputs_feasible_sets`: pass for constrained selections.
+  - `transformer_learns_livg`: incomplete.
+  - PSO labels were feasible for all 36 rows.
+  - PSO mean `max|K|` reductions for ranks 2 to 4 were `[7.99937, 1.12068, 0.143148]`.
+  - PSO mean `cond(C)` reductions for ranks 2 to 4 were `[3.59033, 1.57894, 1.46858]`.
+  - Transformer constrained overlap improved to `0.347222`, but exact recovery stayed `0/36`.
+- Remaining risk:
+  - This is still not the full paper Transformer grid.
+  - The Transformer gap remains the main incomplete objective.
+  - The PSO objective is still a local surrogate because the original objective/constraints and author label data are not public.
+- Result type: stronger method-level run with paper-style PSO settings, not final benchmark.
+
 ### 2026-06-14: integrate reproduction status into pipeline
 
 - Result version: `results/20260614-1343/`

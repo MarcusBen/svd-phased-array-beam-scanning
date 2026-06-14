@@ -1,0 +1,41 @@
+{
+  "scope": "Fig.3/Fig.4/Transformer smoke pipeline with trend diagnostics, not final benchmark",
+  "physical_model": "ULA steering weights, truncated SVD, LIVG reconstruction and feasibility use project MATLAB/Python implementations.",
+  "paper_known_parameters": {
+    "fig3": {
+      "N": 128,
+      "M": 128,
+      "rank": 16,
+      "scan_angle_range_deg": "0:30",
+      "angle_convention": "cos"
+    },
+    "fig4": {
+      "N": 16,
+      "M": 128,
+      "ranks": "2:4 for surrogate labels, rank=4 for paper-style composite",
+      "pso_iterations": 200,
+      "pso_swarm_size": 20,
+      "k_constraint_max": 20,
+      "angle_convention": "sin"
+    },
+    "transformer": {
+      "input_shape": "128 x 32 real/imag padded matrix"
+    }
+  },
+  "engineering_assumptions": {
+    "surrogate_objective": "Stability-aware PSO label objective because the paper does not publish full objective/constraints.",
+    "surrogate_label_grid": {
+      "n_values": "8,12,16",
+      "rank_values": "2:4",
+      "max_scan_deg_values": "15,30",
+      "seeds": "11,17",
+      "swarm_size": 20,
+      "iterations": 200
+    },
+    "training": "Smoke training uses max_cases=36, epochs=120.",
+    "positive_weight": "auto",
+    "learning_rate": 0.001,
+    "seed": 7,
+    "decoding": "Beam constrained decoding uses candidate_pool=128, beam_width=4096."
+  }
+}
