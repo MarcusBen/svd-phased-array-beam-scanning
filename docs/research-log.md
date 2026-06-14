@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1419/`
 - Base commit: `ffa36a3`
-- Final commit: `TBD`
+- Final commit: `770f67c`
 - What changed:
   - Added `scripts/combine_transformer_predictions.py` to merge per-rank prediction CSVs.
   - Added `--per-rank-transformer` to the smoke pipeline so it can train/predict one Transformer per rank and then run the existing MATLAB evaluation/status steps.

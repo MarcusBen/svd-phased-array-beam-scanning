@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1419`
 - Base commit: `ffa36a3`
-- Final commit: `TBD`
+- Final commit: `770f67c`
 - Worktree state before run:
   - Existing untracked paper PDF and Word/PDF report files under `docs/` were unrelated and not used as commit inputs.
   - Code changes added per-rank Transformer pipeline support and a CSV combiner.
