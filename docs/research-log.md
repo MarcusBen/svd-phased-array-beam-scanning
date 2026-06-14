@@ -447,6 +447,35 @@
   - The very large objective tail indicates some random LIVG choices are numerically poor or penalty-dominated, so optimized label generation should use hard feasibility filtering and component-level diagnostics.
 - Result type: diagnostic/proof-of-trend run, not a final benchmark.
 
+### 2026-06-14: reproduction status audit script
+
+- Result version: `results/20260614-1339/`
+- Base commit: `ded1d6e`
+- Final commit: `TBD`
+- What changed:
+  - Added `scripts/summarize_reproduction_status.py`.
+  - Added `python/tests/test_reproduction_status_summary.py`.
+  - Generated `reproduction_status_summary.csv` and `reproduction_status.md` from the latest expanded-label run.
+- Why:
+  - The project now has enough intermediate evidence that it needs a repeatable way to distinguish achieved trends from incomplete goals. This prevents the constrained Transformer feasibility result from being mistaken for full Transformer/LIVG learning.
+- Validation:
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 10 tests.
+  - MATLAB tests for Fig.3, Fig.4, composite figures, and trend diagnostics exited with status 0.
+- Important output files:
+  - `results/20260614-1339/RUN_NOTES.md`
+  - `results/20260614-1339/manifest.md`
+  - `results/20260614-1339/tables/reproduction_status_summary.csv`
+  - `results/20260614-1339/artifacts/reproduction_status.md`
+- Observed result:
+  - `svd_rank_improves`: pass.
+  - `pso_beats_equal_livg`: pass.
+  - `transformer_outputs_feasible_sets`: pass for constrained Transformer selections.
+  - `transformer_learns_livg`: incomplete, with exact rate `0`, constrained exact rate `0`, and mean constrained overlap `0.296296`.
+- Remaining risk:
+  - The audit thresholds are local project gates, not original author benchmark metrics.
+  - The Transformer result remains the main incomplete portion of the overall reproduction objective.
+- Result type: status audit from existing evidence, not a new physical simulation.
+
 ### 2026-06-14: expanded configurable PSO-label grid
 
 - Result version: `results/20260614-1332/`
