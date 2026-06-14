@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1339`
 - Base commit: `ded1d6e`
-- Final commit: `TBD`
+- Final commit: `c17099f`
 - Worktree state before run:
   - Only the existing untracked source paper/report files under `docs/` were present.
 

@@ -451,7 +451,7 @@
 
 - Result version: `results/20260614-1339/`
 - Base commit: `ded1d6e`
-- Final commit: `TBD`
+- Final commit: `c17099f`
 - What changed:
   - Added `scripts/summarize_reproduction_status.py`.
   - Added `python/tests/test_reproduction_status_summary.py`.
