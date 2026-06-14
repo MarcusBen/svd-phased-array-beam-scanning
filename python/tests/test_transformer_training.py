@@ -33,6 +33,22 @@ class TransformerTrainingTests(unittest.TestCase):
         self.assertEqual(train.compute_positive_weight(targets, "none"), 1.0)
         self.assertEqual(train.compute_positive_weight(targets, "2.5"), 2.5)
 
+    def test_make_soft_targets_adds_local_gaussian_mass(self):
+        train = load_train_module()
+        hard_targets = np.zeros((1, 9), dtype=np.float32)
+        hard_targets[0, 4] = 1.0
+
+        unchanged = train.make_soft_targets(hard_targets, sigma=0)
+        np.testing.assert_array_equal(unchanged, hard_targets)
+
+        softened = train.make_soft_targets(hard_targets, sigma=1.0)
+        self.assertEqual(float(softened[0, 4]), 1.0)
+        self.assertGreater(float(softened[0, 3]), 0.0)
+        self.assertGreater(float(softened[0, 5]), 0.0)
+        self.assertGreater(float(softened[0, 3]), float(softened[0, 2]))
+        self.assertEqual(float(softened[0, 0]), 0.0)
+        self.assertTrue(np.all(softened <= 1.0))
+
 
 if __name__ == "__main__":
     unittest.main()

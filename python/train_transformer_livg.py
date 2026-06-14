@@ -37,6 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--learning-rate", type=float, default=2e-4)
     parser.add_argument("--positive-weight", default="none")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--label-smoothing-sigma", type=float, default=0.0)
     return parser.parse_args()
 
 
@@ -56,6 +57,27 @@ def compute_positive_weight(targets: np.ndarray, setting: str) -> float:
     if value <= 0:
         raise ValueError("positive weight must be > 0")
     return value
+
+
+def make_soft_targets(targets: np.ndarray, sigma: float) -> np.ndarray:
+    """Broaden sparse LIVG labels with a local Gaussian target profile."""
+
+    if sigma <= 0:
+        return np.array(targets, dtype=np.float32, copy=True)
+
+    hard = np.asarray(targets, dtype=np.float32)
+    softened = np.array(hard, dtype=np.float32, copy=True)
+    positions = np.arange(hard.shape[1], dtype=np.float32)
+    radius = max(1, int(np.ceil(3 * sigma)))
+    for row_index in range(hard.shape[0]):
+        selected = np.flatnonzero(hard[row_index] > 0)
+        for index in selected:
+            lo = max(0, index - radius)
+            hi = min(hard.shape[1], index + radius + 1)
+            distances = positions[lo:hi] - float(index)
+            profile = np.exp(-0.5 * (distances / sigma) ** 2).astype(np.float32)
+            softened[row_index, lo:hi] = np.maximum(softened[row_index, lo:hi], profile)
+    return np.clip(softened, 0.0, 1.0)
 
 
 def main() -> int:
@@ -85,7 +107,8 @@ def main() -> int:
     if not features:
         raise ValueError("No training cases were loaded.")
 
-    target_array = np.stack(targets)
+    hard_target_array = np.stack(targets)
+    target_array = make_soft_targets(hard_target_array, args.label_smoothing_sigma)
     x = torch.tensor(np.stack(features), dtype=torch.float32)
     y = torch.tensor(target_array, dtype=torch.float32)
 
@@ -96,7 +119,7 @@ def main() -> int:
     x = x.to(device)
     y = y.to(device)
 
-    positive_weight = compute_positive_weight(target_array, args.positive_weight)
+    positive_weight = compute_positive_weight(hard_target_array, args.positive_weight)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-3)
     pos_weight_tensor = torch.tensor(positive_weight, dtype=torch.float32, device=device)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight_tensor)
@@ -115,6 +138,7 @@ def main() -> int:
                 "positive_weight": positive_weight,
                 "learning_rate": args.learning_rate,
                 "seed": args.seed,
+                "label_smoothing_sigma": args.label_smoothing_sigma,
             }
         )
         print(f"epoch={epoch} loss={history[-1]['loss']:.6f}")

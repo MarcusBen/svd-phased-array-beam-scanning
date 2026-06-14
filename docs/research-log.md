@@ -447,6 +447,41 @@
   - The very large objective tail indicates some random LIVG choices are numerically poor or penalty-dominated, so optimized label generation should use hard feasibility filtering and component-level diagnostics.
 - Result type: diagnostic/proof-of-trend run, not a final benchmark.
 
+### 2026-06-14: Transformer soft-label diagnostic
+
+- Result version: `results/20260614-1356/`
+- Base commit: `9154d4c`
+- Final commit: `TBD`
+- What changed:
+  - Added optional `--label-smoothing-sigma` support to `python/train_transformer_livg.py`.
+  - Added Gaussian soft-target generation for sparse LIVG labels.
+  - Added pipeline support for `--label-smoothing-sigma`.
+  - Updated the status-audit script to support focused runs with a unique alternate prediction CSV filename.
+  - Added tests for soft-label construction and alternate prediction-file discovery.
+- Why:
+  - The hard multi-hot Transformer target remained difficult to learn. This run tests whether local smoothing around PSO-selected LIVG indices improves overlap or feasibility.
+- Validation:
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 12 tests.
+  - MATLAB tests for Fig.3, Fig.4, composite figures, and trend diagnostics exited with status 0.
+  - The focused MATLAB Transformer evaluation completed.
+  - Generated PNG output was checked as nonblank; no PDF files were generated.
+- Important output files:
+  - `results/20260614-1356/RUN_NOTES.md`
+  - `results/20260614-1356/manifest.md`
+  - `results/20260614-1356/data/transformer-soft-sigma2/training_history.json`
+  - `results/20260614-1356/tables/fig4_transformer_soft_sigma2_predictions.csv`
+  - `results/20260614-1356/tables/reproduction_status_summary.csv`
+  - `results/20260614-1356/images/fig4_transformer_prediction_evaluation.png`
+- Observed result:
+  - Soft-label loss decreased from `3.256342` to `1.341262`.
+  - Prediction export reported `exact=0/36`, `mean_overlap=0.222222`, `constrained_exact=0/36`, and `constrained_mean_overlap=0.212963`.
+  - Status audit marked `transformer_outputs_feasible_sets` incomplete because rank 4 constrained selections were feasible for only `10/12` cases.
+  - Compared with the hard-label strong PSO run in `results/20260614-1347/`, constrained overlap worsened from `0.347222` to `0.212963`.
+- Remaining risk:
+  - This tested only `sigma=2.0`.
+  - Simple Gaussian label smoothing does not appear to solve the Transformer gap; the next useful work is larger labels or a different output formulation.
+- Result type: focused Transformer diagnostic, not final benchmark.
+
 ### 2026-06-14: expanded grid with paper-style PSO settings
 
 - Result version: `results/20260614-1347/`

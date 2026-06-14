@@ -98,6 +98,57 @@ class ReproductionStatusSummaryTests(unittest.TestCase):
             self.assertTrue((tables / "reproduction_status_summary.csv").is_file())
             self.assertTrue((result_dir / "artifacts" / "reproduction_status.md").is_file())
 
+    def test_summary_uses_unique_alternate_prediction_file(self):
+        status = load_status_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            result_dir = Path(tmp)
+            tables = result_dir / "tables"
+            tables.mkdir()
+
+            write_csv(
+                tables / "reproduction_svd_rank_trend.csv",
+                [
+                    {"RankKeep": 2, "RelativeMatrixError": 0.7, "MeanAbsPatternError": 0.08},
+                    {"RankKeep": 4, "RelativeMatrixError": 0.5, "MeanAbsPatternError": 0.05},
+                ],
+            )
+            write_csv(
+                tables / "reproduction_livg_pso_trend.csv",
+                [
+                    {
+                        "RankKeep": 2,
+                        "SeedCount": 1,
+                        "FeasibleSeedCount": 1,
+                        "MeanMaxKReduction": 1.0,
+                        "MeanCondReduction": 0.5,
+                    },
+                ],
+            )
+            write_csv(
+                tables / "fig4_transformer_prediction_summary.csv",
+                [
+                    {
+                        "RankKeep": 2,
+                        "Method": "TransformerConstrained",
+                        "FeasibleCount": 1,
+                        "CaseCount": 1,
+                        "MeanMaxAbsK": 5.0,
+                        "MeanConditionNumberC": 4.0,
+                    },
+                ],
+            )
+            write_csv(
+                tables / "fig4_transformer_soft_sigma2_predictions.csv",
+                [
+                    {"ExactMatch": 0, "ConstrainedExactMatch": 0, "OverlapCount": 1, "ConstrainedOverlapCount": 1, "RankKeep": 2},
+                ],
+            )
+
+            summary = status.build_summary(result_dir)
+
+            self.assertTrue(summary["transformer_outputs_feasible_sets"]["passed"])
+            self.assertFalse(summary["transformer_learns_livg"]["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()

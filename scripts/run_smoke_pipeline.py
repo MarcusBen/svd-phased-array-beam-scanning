@@ -53,6 +53,7 @@ def build_pipeline_plan(
     positive_weight: str = "auto",
     learning_rate: float = 1e-3,
     seed: int = 7,
+    label_smoothing_sigma: float = 0.0,
     label_n_values: str = "16",
     label_rank_values: str = "2:8",
     label_max_scan_deg_values: str = "30",
@@ -121,6 +122,8 @@ def build_pipeline_plan(
                 str(learning_rate),
                 "--seed",
                 str(seed),
+                "--label-smoothing-sigma",
+                str(label_smoothing_sigma),
             ],
             log_path=logs_dir / "03_transformer_train.log",
             env={"PYTHONPATH": str(root / "python")},
@@ -218,6 +221,7 @@ def build_pipeline_plan(
             "positive_weight": positive_weight,
             "learning_rate": learning_rate,
             "seed": seed,
+            "label_smoothing_sigma": label_smoothing_sigma,
             "decoding": f"Beam constrained decoding uses candidate_pool={candidate_pool}, beam_width={beam_width}.",
         },
     }
@@ -275,6 +279,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--positive-weight", default="auto")
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--label-smoothing-sigma", type=float, default=0.0)
     parser.add_argument("--label-n-values", default="16")
     parser.add_argument("--label-rank-values", default="2:8")
     parser.add_argument("--label-max-scan-deg-values", default="30")
@@ -300,6 +305,7 @@ def main() -> int:
         positive_weight=args.positive_weight,
         learning_rate=args.learning_rate,
         seed=args.seed,
+        label_smoothing_sigma=args.label_smoothing_sigma,
         label_n_values=args.label_n_values,
         label_rank_values=args.label_rank_values,
         label_max_scan_deg_values=args.label_max_scan_deg_values,

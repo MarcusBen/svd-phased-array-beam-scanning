@@ -30,6 +30,7 @@ class SmokePipelineTests(unittest.TestCase):
             positive_weight="auto",
             learning_rate=1e-3,
             seed=7,
+            label_smoothing_sigma=2.0,
             label_n_values="8,16",
             label_rank_values="2:4",
             label_max_scan_deg_values="15,30",
@@ -63,6 +64,8 @@ class SmokePipelineTests(unittest.TestCase):
         self.assertIn("--positive-weight", command_text)
         self.assertIn("auto", command_text)
         self.assertIn("--learning-rate", command_text)
+        self.assertIn("--label-smoothing-sigma", command_text)
+        self.assertIn("2.0", command_text)
         label_step = next(step for step in plan.steps if step.name == "surrogate-label-dataset")
         self.assertEqual(label_step.env["LABEL_N_VALUES"], "8,16")
         self.assertEqual(label_step.env["LABEL_RANK_VALUES"], "2:4")

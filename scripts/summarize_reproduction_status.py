@@ -21,6 +21,19 @@ def as_float(row: dict[str, str], key: str) -> float:
     return float(value)
 
 
+def find_prediction_csv(tables_dir: Path) -> Path:
+    standard = tables_dir / "fig4_transformer_beam_predictions.csv"
+    if standard.is_file():
+        return standard
+    candidates = sorted(tables_dir.glob("fig4_transformer*_predictions.csv"))
+    if len(candidates) == 1:
+        return candidates[0]
+    if not candidates:
+        raise FileNotFoundError(f"No Transformer prediction CSV found in {tables_dir}")
+    names = ", ".join(path.name for path in candidates)
+    raise ValueError(f"Multiple Transformer prediction CSV files found; use the standard pipeline filename. Candidates: {names}")
+
+
 def build_summary(result_dir: Path) -> dict[str, dict[str, object]]:
     result_dir = Path(result_dir)
     tables = result_dir / "tables"
@@ -28,7 +41,7 @@ def build_summary(result_dir: Path) -> dict[str, dict[str, object]]:
     svd_rows = read_rows(tables / "reproduction_svd_rank_trend.csv")
     pso_rows = read_rows(tables / "reproduction_livg_pso_trend.csv")
     transformer_summary_rows = read_rows(tables / "fig4_transformer_prediction_summary.csv")
-    prediction_rows = read_rows(tables / "fig4_transformer_beam_predictions.csv")
+    prediction_rows = read_rows(find_prediction_csv(tables))
 
     svd_errors = [as_float(row, "RelativeMatrixError") for row in svd_rows]
     svd_rank_improves = all(later <= earlier for earlier, later in zip(svd_errors, svd_errors[1:]))
