@@ -451,7 +451,7 @@
 
 - Result version: `results/20260614-1347/`
 - Base commit: `cc97c2c`
-- Final commit: `TBD`
+- Final commit: `6ccb6ab`
 - What changed:
   - No source-code behavior change in this run.
   - Ran the integrated pipeline with `20` PSO particles and `200` iterations on the expanded 36-label grid.
