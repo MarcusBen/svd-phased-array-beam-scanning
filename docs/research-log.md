@@ -1,5 +1,37 @@
 # Research Log
 
+### 2026-06-14: adaptive-threshold surrogate label smoke
+
+- Result version: `results/20260614-1057/`
+- Base commit: `162ff3e`
+- Final commit: pending
+- What changed:
+  - Updated `fig4_surrogate_label_case.m` with rank-dependent default condition thresholds:
+    `rank < 8` uses `cond(C) < 50`, while `rank >= 8` uses `cond(C) < 200`.
+  - Updated `run_fig4_surrogate_label_smoke.m` to rely on adaptive defaults instead of forcing `cond(C) < 50`.
+  - Added regression checks that the label table records the threshold and that rank-8 defaults to `200`.
+- Why:
+  - The rank-8 threshold scan showed that `cond(C) < 50` made rank-8 labels infeasible, while `cond(C) < 200` produced stable labels.
+- Validation:
+  - MATLAB TDD check first failed because the label table did not expose `MaxConditionNumberC`.
+  - Full MATLAB tests passed after implementation: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+- Important output files:
+  - `results/20260614-1057/images/fig4_surrogate_label_smoke.png`
+  - `results/20260614-1057/tables/fig4_surrogate_label_smoke_labels.csv`
+  - `results/20260614-1057/tables/fig4_surrogate_label_smoke_history.csv`
+  - `results/20260614-1057/tables/fig4_surrogate_label_smoke_stability.csv`
+  - `results/20260614-1057/data/fig4_surrogate_label_smoke.mat`
+  - `results/20260614-1057/logs/fig4_surrogate_label_smoke_adaptive.log`
+- Observed result:
+  - `rank = 2`: threshold `50`, PSO feasible for all seeds, stable label `[59 94]`.
+  - `rank = 4`: threshold `50`, PSO feasible for all seeds, two nearby labels `[15 46 77 110]` and `[17 48 79 112]`.
+  - `rank = 8`: threshold `200`, PSO feasible for all seeds, stable label `[1 10 29 51 74 97 118 128]`.
+  - No PDF files were produced in `results/20260614-1057/`.
+- Remaining risk:
+  - The adaptive thresholds are surrogate engineering choices, not confirmed paper settings.
+  - Before Transformer training, this should be scaled to a broader rank/N grid and documented as surrogate PSO label generation.
+- Result type: adaptive-threshold smoke/proof-of-trend run, not a final benchmark.
+
 ### 2026-06-14: rank-8 surrogate condition-threshold scan
 
 - Result version: `results/20260614-1046/`

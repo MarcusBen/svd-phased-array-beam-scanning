@@ -27,7 +27,7 @@ if ~isfield(opts, 'KConstraintMax')
     opts.KConstraintMax = 20;
 end
 if ~isfield(opts, 'MaxConditionNumberC')
-    opts.MaxConditionNumberC = 50;
+    opts.MaxConditionNumberC = defaultConditionThreshold(rankKeep);
 end
 if ~isfield(opts, 'KRegularizationWeight')
     opts.KRegularizationWeight = 0.02;
@@ -70,6 +70,7 @@ for s = 1:numel(seeds)
         'N', N, ...
         'M', M, ...
         'RankKeep', rankKeep, ...
+        'MaxConditionNumberC', opts.MaxConditionNumberC, ...
         'Seed', seed, ...
         'EqualIndices', string(mat2str(equalIdx)), ...
         'PsoIndices', string(mat2str(psoIdx)), ...
@@ -91,6 +92,7 @@ for s = 1:numel(seeds)
     history.CaseN = repmat(N, height(history), 1);
     history.CaseM = repmat(M, height(history), 1);
     history.RankKeep = repmat(rankKeep, height(history), 1);
+    history.MaxConditionNumberC = repmat(opts.MaxConditionNumberC, height(history), 1);
     history.Seed = repmat(seed, height(history), 1);
     history.BestIndices = string(arrayfun(@(row) mat2str(history.BestIndices(row, :)), ...
         (1:height(history)).', 'UniformOutput', false));
@@ -99,6 +101,14 @@ end
 
 labelTable = struct2table(vertcat(labelRecords{:}));
 historyTable = vertcat(historyRecords{:});
+end
+
+function threshold = defaultConditionThreshold(rankKeep)
+if rankKeep >= 8
+    threshold = 200;
+else
+    threshold = 50;
+end
 end
 
 function [score, metrics] = scoreIndices(B, indices, targetWeights, thetaGridDeg, scanAnglesDeg, angleConvention, opts)

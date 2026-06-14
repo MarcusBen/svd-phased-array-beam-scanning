@@ -111,11 +111,12 @@ assert(~constrainedMetrics.Feasible);
 
 labelOpts = struct('SwarmSize', 4, 'Iterations', 3, 'AngleConvention', 'sin', ...
     'KRegularizationWeight', 0.02, 'ConditionRegularizationWeight', 0.02, ...
-    'KConstraintMax', 20, 'MaxConditionNumberC', 50);
+    'KConstraintMax', 20);
 [labelTable, historyTable] = fig4_surrogate_label_case(8, 24, 3, [2 3], labelOpts);
 assert(height(labelTable) == 2);
 assert(height(historyTable) == labelOpts.Iterations * 2);
 assert(isstring(historyTable.BestIndices));
+assert(all(labelTable.MaxConditionNumberC == 50));
 assert(all(labelTable.N == 8));
 assert(all(labelTable.M == 24));
 assert(all(labelTable.RankKeep == 3));
@@ -136,3 +137,9 @@ assert(isequal(scanSummary.MaxConditionNumberC.', [10 50]));
 assert(isstring(scanHistory.BestIndices));
 assert(all(ismember({'MaxConditionNumberC', 'FeasibleSeedCount', ...
     'UniqueLabelCount'}, scanSummary.Properties.VariableNames)));
+
+rank8DefaultOpts = labelOpts;
+rank8DefaultOpts.SwarmSize = 3;
+rank8DefaultOpts.Iterations = 2;
+[rank8DefaultLabels, ~] = fig4_surrogate_label_case(16, 32, 8, [2], rank8DefaultOpts);
+assert(rank8DefaultLabels.MaxConditionNumberC == 200);
