@@ -451,7 +451,7 @@
 
 - Result version: `results/20260614-1323/`
 - Base commit: `3f4b32d`
-- Final commit: `TBD`
+- Final commit: `f84d800`
 - What changed:
   - Added configurable `--positive-weight`, `--learning-rate`, and `--seed` options to `python/train_transformer_livg.py`.
   - Added `compute_positive_weight()` for sparse multi-hot LIVG targets.

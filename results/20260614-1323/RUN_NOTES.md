@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1323`
 - Base commit: `3f4b32d`
-- Final commit: `TBD`
+- Final commit: `f84d800`
 - Worktree state before run:
   - Modified: `python/tests/test_smoke_pipeline.py`, `python/train_transformer_livg.py`, `scripts/run_smoke_pipeline.py`
   - Untracked: source paper/report files under `docs/`, Python cache folders, `python/tests/test_transformer_training.py`
