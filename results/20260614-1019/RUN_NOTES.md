@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1019`
 - Base commit: `b48c3a7`
-- Final commit: pending
+- Final commit: `32e4505`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: objective variant metrics, PSO custom score hook, Fig.4 variant diagnostic script.

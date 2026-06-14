@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1019/`
 - Base commit: `b48c3a7`
-- Final commit: pending
+- Final commit: `32e4505`
 - What changed:
   - Added `fig4_livg_variant_metrics.m` to evaluate plausible Eq. (6)-style objective variants:
     normalized versus raw array patterns, linear versus dB amplitude error, global versus 5-degree main-lobe window, and hard versus penalty K constraints.
