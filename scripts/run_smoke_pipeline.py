@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Run the reproducible Fig.4/Transformer smoke pipeline.
+"""Run the reproducible SVD/LIVG/Transformer smoke pipeline.
 
 The pipeline connects the method-level chain used in this project:
-MATLAB surrogate PSO labels -> Transformer smoke training -> Transformer
-prediction -> MATLAB LIVG evaluation. It is intentionally a smoke workflow,
-not a final benchmark.
+MATLAB paper-style SVD/LIVG composites -> surrogate PSO labels ->
+Transformer smoke training -> Transformer prediction -> MATLAB LIVG
+evaluation. It is intentionally a smoke workflow, not a final benchmark.
 """
 
 from __future__ import annotations
@@ -66,13 +66,23 @@ def build_pipeline_plan(
     matlab_prefix = f"addpath(genpath('{root / 'matlab'}'));"
     steps = [
         PipelineStep(
+            name="paper-style-composites",
+            command=[
+                str(matlab_bin),
+                "-batch",
+                f"{matlab_prefix} run('{root / 'matlab' / 'run_paper_style_composite_figures.m'}')",
+            ],
+            log_path=logs_dir / "01_paper_style_composites.log",
+            env={"RESULT_DIR": str(result_dir)},
+        ),
+        PipelineStep(
             name="surrogate-label-dataset",
             command=[
                 str(matlab_bin),
                 "-batch",
                 f"{matlab_prefix} run('{root / 'matlab' / 'run_fig4_surrogate_label_dataset.m'}')",
             ],
-            log_path=logs_dir / "01_surrogate_label_dataset.log",
+            log_path=logs_dir / "02_surrogate_label_dataset.log",
             env={"RESULT_DIR": str(result_dir)},
         ),
         PipelineStep(
@@ -89,7 +99,7 @@ def build_pipeline_plan(
                 "--epochs",
                 str(epochs),
             ],
-            log_path=logs_dir / "02_transformer_train.log",
+            log_path=logs_dir / "03_transformer_train.log",
             env={"PYTHONPATH": str(root / "python")},
         ),
         PipelineStep(
@@ -112,7 +122,7 @@ def build_pipeline_plan(
                 "--beam-width",
                 str(beam_width),
             ],
-            log_path=logs_dir / "03_transformer_predict.log",
+            log_path=logs_dir / "04_transformer_predict.log",
             env={"PYTHONPATH": str(root / "python")},
         ),
         PipelineStep(
@@ -122,20 +132,32 @@ def build_pipeline_plan(
                 "-batch",
                 f"{matlab_prefix} run('{root / 'matlab' / 'run_fig4_transformer_prediction_evaluation.m'}')",
             ],
-            log_path=logs_dir / "04_transformer_evaluate.log",
+            log_path=logs_dir / "05_transformer_evaluate.log",
             env={"RESULT_DIR": str(result_dir), "PREDICTION_CSV": str(prediction_csv)},
         ),
     ]
     assumptions = {
-        "scope": "Fig.4/Transformer smoke pipeline, not final benchmark",
+        "scope": "Fig.3/Fig.4/Transformer smoke pipeline, not final benchmark",
         "physical_model": "ULA steering weights, truncated SVD, LIVG reconstruction and feasibility use project MATLAB/Python implementations.",
         "paper_known_parameters": {
-            "N": 16,
-            "M": 128,
-            "ranks": "2:8",
-            "pso_iterations": 200,
-            "k_constraint_max": 20,
-            "transformer_input_shape": "128 x 32 real/imag padded matrix",
+            "fig3": {
+                "N": 128,
+                "M": 128,
+                "rank": 16,
+                "scan_angle_range_deg": "0:30",
+                "angle_convention": "cos",
+            },
+            "fig4": {
+                "N": 16,
+                "M": 128,
+                "ranks": "2:8 for surrogate labels, rank=4 for paper-style composite",
+                "pso_iterations": 200,
+                "k_constraint_max": 20,
+                "angle_convention": "sin",
+            },
+            "transformer": {
+                "input_shape": "128 x 32 real/imag padded matrix",
+            },
         },
         "engineering_assumptions": {
             "surrogate_objective": "Stability-aware PSO label objective because the paper does not publish full objective/constraints.",

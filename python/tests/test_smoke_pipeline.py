@@ -32,6 +32,7 @@ class SmokePipelineTests(unittest.TestCase):
         self.assertEqual(
             [step.name for step in plan.steps],
             [
+                "paper-style-composites",
                 "surrogate-label-dataset",
                 "transformer-train",
                 "transformer-predict",
@@ -39,6 +40,7 @@ class SmokePipelineTests(unittest.TestCase):
             ],
         )
         command_text = "\n".join(" ".join(step.command) for step in plan.steps)
+        self.assertIn("run_paper_style_composite_figures.m", command_text)
         self.assertIn("run_fig4_surrogate_label_dataset.m", command_text)
         self.assertIn("train_transformer_livg.py", command_text)
         self.assertIn("predict_transformer_livg.py", command_text)
@@ -48,6 +50,9 @@ class SmokePipelineTests(unittest.TestCase):
         self.assertTrue(plan.label_csv.name.endswith("_labels.csv"))
         self.assertTrue(plan.prediction_csv.name.endswith("_predictions.csv"))
         self.assertTrue(plan.model_path.name.endswith(".pt"))
+        self.assertEqual(plan.assumptions["paper_known_parameters"]["fig3"]["N"], 128)
+        self.assertEqual(plan.assumptions["paper_known_parameters"]["fig3"]["rank"], 16)
+        self.assertEqual(plan.assumptions["paper_known_parameters"]["fig4"]["N"], 16)
 
 
 if __name__ == "__main__":

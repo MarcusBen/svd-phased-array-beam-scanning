@@ -1,5 +1,44 @@
 # Research Log
 
+### 2026-06-14: versioned Fig.3/Fig.4 composites in the smoke pipeline
+
+- Result version: `results/20260614-1304/`
+- Base commit: `cdbd5f2`
+- Final commit: pending
+- What changed:
+  - Updated `fig_make_paper_style_composites.m` so `RESULT_DIR` redirects composite figure output into the current versioned result directory.
+  - Added a `paper-style-composites` stage to `scripts/run_smoke_pipeline.py`, before surrogate label generation and Transformer steps.
+  - Extended pipeline metadata to explicitly record Fig.3, Fig.4, and Transformer parameter blocks.
+  - Added tests for versioned composite outputs and the expanded pipeline step order.
+- Why:
+  - The project goal requires a repeatable chain from generated array/SVD data through LIVG/PSO and Transformer evaluation. The previous one-command pipeline covered Fig.4/Transformer but not the Fig.3/SVD paper-style composite figures.
+- Validation:
+  - Python TDD check first failed because the pipeline did not include `paper-style-composites`.
+  - MATLAB TDD check first failed because composite outputs ignored `RESULT_DIR`.
+  - Python tests passed: `8` tests.
+  - MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+  - PNG QA confirmed four generated images are nonblank, and the result folder contains no PDF files.
+  - Visual QA opened `fig3_composite_reproduction.png`; panels and axes are readable, though K-factor panels remain dense.
+- Important output files:
+  - `results/20260614-1304/images/fig3_composite_reproduction.png`
+  - `results/20260614-1304/images/fig4_pso_composite_reproduction.png`
+  - `results/20260614-1304/images/fig4_surrogate_label_dataset.png`
+  - `results/20260614-1304/images/fig4_transformer_prediction_evaluation.png`
+  - `results/20260614-1304/data/pipeline_config.json`
+  - `results/20260614-1304/artifacts/pipeline_commands.sh`
+  - `results/20260614-1304/tables/fig4_transformer_prediction_summary.csv`
+- Observed result:
+  - The expanded pipeline generated Fig.3/Fig.4 composites, surrogate PSO labels, Transformer smoke training, and Transformer evaluation in one versioned result directory.
+  - Surrogate PSO labels were feasible for ranks `2:8`, with every rank having `3 / 3` feasible seeds.
+  - Transformer smoke training loss decreased from `0.864523` to `0.484183` over 3 epochs.
+  - Transformer prediction remained poor: `0 / 21` exact matches, mean overlap `0`, and constrained mean overlap `0`.
+  - Constrained predictions were feasible for ranks 2, 3, and 4, but remained infeasible for ranks 5 through 8.
+- Remaining risk:
+  - The one-command workflow is now broader, but the Transformer portion still does not reproduce the paper trend.
+  - PSO labels remain a surrogate because the original full objective/constraints/code are unavailable.
+  - The dense K-factor panels need further figure-level refinement before final report use.
+- Result type: expanded reproducible smoke pipeline, not a final benchmark.
+
 ### 2026-06-14: reproducible Fig.4/Transformer smoke pipeline
 
 - Result version: `results/20260614-1257/`

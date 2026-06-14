@@ -6,7 +6,12 @@ if nargin < 1
 end
 
 projectRoot = fileparts(fileparts(mfilename('fullpath')));
-figuresDir = fullfile(projectRoot, 'results', 'figures');
+resultDir = getenv('RESULT_DIR');
+if strlength(resultDir) == 0
+    figuresDir = fullfile(projectRoot, 'results', 'figures');
+else
+    figuresDir = fullfile(resultDir, 'images');
+end
 if ~exist(figuresDir, 'dir')
     mkdir(figuresDir);
 end
