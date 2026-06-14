@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1356`
 - Base commit: `9154d4c`
-- Final commit: `TBD`
+- Final commit: `f963aa3`
 - Worktree state before run:
   - Existing untracked source paper/report files under `docs/`.
   - Planned code changes for optional Transformer label smoothing and status-audit prediction-file discovery.

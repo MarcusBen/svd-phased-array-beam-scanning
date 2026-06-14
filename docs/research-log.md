@@ -451,7 +451,7 @@
 
 - Result version: `results/20260614-1356/`
 - Base commit: `9154d4c`
-- Final commit: `TBD`
+- Final commit: `f963aa3`
 - What changed:
   - Added optional `--label-smoothing-sigma` support to `python/train_transformer_livg.py`.
   - Added Gaussian soft-target generation for sparse LIVG labels.

@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1356`
 - Base commit: `9154d4c`
-- Final commit: `TBD`
+- Final commit: `f963aa3`
 - Worktree state: uncommitted label-smoothing and status-audit changes before commit
 
 ## Files
