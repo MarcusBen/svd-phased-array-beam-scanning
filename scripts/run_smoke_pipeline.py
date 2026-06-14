@@ -53,6 +53,12 @@ def build_pipeline_plan(
     positive_weight: str = "auto",
     learning_rate: float = 1e-3,
     seed: int = 7,
+    label_n_values: str = "16",
+    label_rank_values: str = "2:8",
+    label_max_scan_deg_values: str = "30",
+    label_seeds: str = "11,17,23",
+    label_swarm_size: int = 20,
+    label_iterations: int = 200,
     matlab_bin: Path = DEFAULT_MATLAB,
     python_bin: Path = DEFAULT_PYTHON,
 ) -> PipelinePlan:
@@ -86,7 +92,15 @@ def build_pipeline_plan(
                 f"{matlab_prefix} run('{root / 'matlab' / 'run_fig4_surrogate_label_dataset.m'}')",
             ],
             log_path=logs_dir / "02_surrogate_label_dataset.log",
-            env={"RESULT_DIR": str(result_dir)},
+            env={
+                "RESULT_DIR": str(result_dir),
+                "LABEL_N_VALUES": label_n_values,
+                "LABEL_RANK_VALUES": label_rank_values,
+                "LABEL_MAX_SCAN_DEG_VALUES": label_max_scan_deg_values,
+                "LABEL_SEEDS": label_seeds,
+                "LABEL_SWARM_SIZE": str(label_swarm_size),
+                "LABEL_ITERATIONS": str(label_iterations),
+            },
         ),
         PipelineStep(
             name="transformer-train",
@@ -169,8 +183,9 @@ def build_pipeline_plan(
             "fig4": {
                 "N": 16,
                 "M": 128,
-                "ranks": "2:8 for surrogate labels, rank=4 for paper-style composite",
-                "pso_iterations": 200,
+                "ranks": f"{label_rank_values} for surrogate labels, rank=4 for paper-style composite",
+                "pso_iterations": label_iterations,
+                "pso_swarm_size": label_swarm_size,
                 "k_constraint_max": 20,
                 "angle_convention": "sin",
             },
@@ -180,6 +195,14 @@ def build_pipeline_plan(
         },
         "engineering_assumptions": {
             "surrogate_objective": "Stability-aware PSO label objective because the paper does not publish full objective/constraints.",
+            "surrogate_label_grid": {
+                "n_values": label_n_values,
+                "rank_values": label_rank_values,
+                "max_scan_deg_values": label_max_scan_deg_values,
+                "seeds": label_seeds,
+                "swarm_size": label_swarm_size,
+                "iterations": label_iterations,
+            },
             "training": f"Smoke training uses max_cases={max_cases}, epochs={epochs}.",
             "positive_weight": positive_weight,
             "learning_rate": learning_rate,
@@ -241,6 +264,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--positive-weight", default="auto")
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--label-n-values", default="16")
+    parser.add_argument("--label-rank-values", default="2:8")
+    parser.add_argument("--label-max-scan-deg-values", default="30")
+    parser.add_argument("--label-seeds", default="11,17,23")
+    parser.add_argument("--label-swarm-size", type=int, default=20)
+    parser.add_argument("--label-iterations", type=int, default=200)
     parser.add_argument("--matlab-bin", type=Path, default=DEFAULT_MATLAB)
     parser.add_argument("--python-bin", type=Path, default=DEFAULT_PYTHON)
     parser.add_argument("--dry-run", action="store_true")
@@ -260,6 +289,12 @@ def main() -> int:
         positive_weight=args.positive_weight,
         learning_rate=args.learning_rate,
         seed=args.seed,
+        label_n_values=args.label_n_values,
+        label_rank_values=args.label_rank_values,
+        label_max_scan_deg_values=args.label_max_scan_deg_values,
+        label_seeds=args.label_seeds,
+        label_swarm_size=args.label_swarm_size,
+        label_iterations=args.label_iterations,
         matlab_bin=args.matlab_bin,
         python_bin=args.python_bin,
     )

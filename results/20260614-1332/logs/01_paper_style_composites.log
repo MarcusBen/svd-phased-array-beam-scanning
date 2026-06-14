@@ -1,0 +1,5 @@
+$ /Applications/MATLAB_R2026a.app/bin/matlab -batch addpath(genpath('/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/matlab')); run('/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/matlab/run_paper_style_composite_figures.m')
+
+    Fig3Png: '/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1332/images/fig3_composite_reproduction.png'
+    Fig4Png: '/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1332/images/fig4_pso_composite_reproduction.png'
+

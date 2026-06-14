@@ -30,6 +30,12 @@ class SmokePipelineTests(unittest.TestCase):
             positive_weight="auto",
             learning_rate=1e-3,
             seed=7,
+            label_n_values="8,16",
+            label_rank_values="2:4",
+            label_max_scan_deg_values="15,30",
+            label_seeds="11,17",
+            label_swarm_size=12,
+            label_iterations=25,
         )
 
         self.assertEqual(
@@ -55,6 +61,13 @@ class SmokePipelineTests(unittest.TestCase):
         self.assertIn("--positive-weight", command_text)
         self.assertIn("auto", command_text)
         self.assertIn("--learning-rate", command_text)
+        label_step = next(step for step in plan.steps if step.name == "surrogate-label-dataset")
+        self.assertEqual(label_step.env["LABEL_N_VALUES"], "8,16")
+        self.assertEqual(label_step.env["LABEL_RANK_VALUES"], "2:4")
+        self.assertEqual(label_step.env["LABEL_MAX_SCAN_DEG_VALUES"], "15,30")
+        self.assertEqual(label_step.env["LABEL_SEEDS"], "11,17")
+        self.assertEqual(label_step.env["LABEL_SWARM_SIZE"], "12")
+        self.assertEqual(label_step.env["LABEL_ITERATIONS"], "25")
         self.assertTrue(plan.label_csv.name.endswith("_labels.csv"))
         self.assertTrue(plan.prediction_csv.name.endswith("_predictions.csv"))
         self.assertTrue(plan.model_path.name.endswith(".pt"))

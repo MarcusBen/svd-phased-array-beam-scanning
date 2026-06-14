@@ -447,6 +447,44 @@
   - The very large objective tail indicates some random LIVG choices are numerically poor or penalty-dominated, so optimized label generation should use hard feasibility filtering and component-level diagnostics.
 - Result type: diagnostic/proof-of-trend run, not a final benchmark.
 
+### 2026-06-14: expanded configurable PSO-label grid
+
+- Result version: `results/20260614-1332/`
+- Base commit: `b390256`
+- Final commit: `TBD`
+- What changed:
+  - Added `matlab/fig4_surrogate_label_dataset_config.m` to build configurable surrogate-label grids over `N`, max scan angle, rank, and seed.
+  - Updated `matlab/run_fig4_surrogate_label_dataset.m` to use the configurable grid rather than a fixed `N=16, rank=2:8, maxScan=30 deg` setup.
+  - Updated `scripts/run_smoke_pipeline.py` to pass label-grid options into MATLAB via environment variables.
+  - Added MATLAB and Python tests covering the new configuration path.
+- Why:
+  - The previous Transformer experiments used only 21 labels from one array size and scan range. That was too narrow to support the objective of learning PSO/LIVG selection规律. This change makes the label-generation stage scalable toward the paper-style Transformer case grid while preserving a small smoke run.
+- Validation:
+  - Expanded pipeline run completed under `results/20260614-1332/`.
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 9 tests.
+  - MATLAB tests for Fig.3, Fig.4, composite figures, and trend diagnostics exited with status 0.
+  - All generated figures were PNG-only and checked as nonblank.
+- Important output files:
+  - `results/20260614-1332/RUN_NOTES.md`
+  - `results/20260614-1332/manifest.md`
+  - `results/20260614-1332/data/pipeline_config.json`
+  - `results/20260614-1332/tables/fig4_surrogate_label_dataset_labels.csv`
+  - `results/20260614-1332/tables/fig4_surrogate_label_dataset_stability.csv`
+  - `results/20260614-1332/tables/fig4_transformer_prediction_summary.csv`
+  - `results/20260614-1332/images/fig4_surrogate_label_dataset.png`
+  - `results/20260614-1332/images/fig4_transformer_prediction_evaluation.png`
+- Observed result:
+  - The expanded smoke grid used `N = [8, 12, 16]`, max scan angle `[15, 30] deg`, rank `2:4`, and seeds `[11, 17]`, producing 36 labels across 18 case groups.
+  - All 36 PSO labels were feasible, with 25 unique PSO label strings.
+  - SVD rank trend stayed monotonic in reconstruction quality: rank 2 relative matrix error `0.762465`, rank 4 `0.612034`, rank 8 `0.290019`, and rank 16 `2.065e-05`.
+  - LIVG/PSO trend showed positive mean reductions in `max|K|` and `cond(C)` for ranks 2 through 4.
+  - Transformer prediction remained limited: `exact=0/36`, `mean_overlap=0.296296`, `constrained_exact=0/36`, and `constrained_mean_overlap=0.296296`.
+- Remaining risk:
+  - This run used lighter PSO settings (`12` particles, `40` iterations) to validate the expanded path. Paper-style settings remain available through pipeline options but were not fully run here.
+  - The PSO objective is still a local stability-aware surrogate because the paper's exact objective/constraint details and author labels are unavailable.
+  - Transformer training needs a larger label set and longer training before it can be judged against the paper-level claim.
+- Result type: expanded-label smoke run, not final benchmark.
+
 ### 2026-06-14: weighted Transformer sparse-label diagnostic
 
 - Result version: `results/20260614-1323/`
