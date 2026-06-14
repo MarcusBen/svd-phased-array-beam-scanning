@@ -451,7 +451,7 @@
 
 - Result version: `results/20260614-1332/`
 - Base commit: `b390256`
-- Final commit: `TBD`
+- Final commit: `d425f38`
 - What changed:
   - Added `matlab/fig4_surrogate_label_dataset_config.m` to build configurable surrogate-label grids over `N`, max scan angle, rank, and seed.
   - Updated `matlab/run_fig4_surrogate_label_dataset.m` to use the configurable grid rather than a fixed `N=16, rank=2:8, maxScan=30 deg` setup.
