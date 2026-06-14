@@ -15,9 +15,13 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from drcao_transformer.array_data import (
     build_weight_features,
+    build_weight_matrix,
+    constrained_topk_indices,
     indices_to_matlab_string,
+    livg_feasibility,
     load_surrogate_label_csv,
     logits_to_topk_indices,
+    svd_reconstruct_weights,
 )
 from drcao_transformer.model import build_model, require_torch
 
@@ -28,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model-path", type=Path, required=True)
     parser.add_argument("--output-csv", type=Path, required=True)
     parser.add_argument("--max-cases", type=int)
+    parser.add_argument("--candidate-pool", type=int, default=16)
     return parser.parse_args()
 
 
@@ -53,6 +58,18 @@ def main() -> int:
             features = torch.tensor(build_weight_features(row.case)[None, :, :], dtype=torch.float32, device=device)
             logits = model(features).detach().cpu().numpy()[0]
             predicted = logits_to_topk_indices(logits, row.case.rank)
+            reconstructed = svd_reconstruct_weights(build_weight_matrix(row.case), row.case.rank)
+            max_condition = row.metadata.get("max_condition_number_c") or (200.0 if row.case.rank >= 8 else 50.0)
+            constrained = constrained_topk_indices(
+                logits,
+                row.case.rank,
+                candidate_pool=args.candidate_pool,
+                feasibility_fn=lambda candidate, b=reconstructed, threshold=max_condition: livg_feasibility(
+                    b,
+                    candidate,
+                    max_condition_number_c=threshold,
+                )["feasible"],
+            )
             output_rows.append(
                 {
                     "N": row.case.element_count,
@@ -64,8 +81,11 @@ def main() -> int:
                     "Seed": row.metadata.get("seed"),
                     "PsoIndices": row.metadata.get("pso_indices"),
                     "TransformerIndices": indices_to_matlab_string(predicted),
+                    "TransformerConstrainedIndices": indices_to_matlab_string(constrained),
                     "ExactMatch": int(np.array_equal(predicted, row.indices)),
+                    "ConstrainedExactMatch": int(np.array_equal(constrained, row.indices)),
                     "OverlapCount": int(np.intersect1d(predicted, row.indices).shape[0]),
+                    "ConstrainedOverlapCount": int(np.intersect1d(constrained, row.indices).shape[0]),
                 }
             )
 
@@ -76,8 +96,13 @@ def main() -> int:
         writer.writerows(output_rows)
 
     exact = sum(row["ExactMatch"] for row in output_rows)
+    constrained_exact = sum(row["ConstrainedExactMatch"] for row in output_rows)
     mean_overlap = np.mean([row["OverlapCount"] / row["RankKeep"] for row in output_rows])
-    print(f"predicted={len(output_rows)} exact={exact} mean_overlap={mean_overlap:.6f}")
+    constrained_mean_overlap = np.mean([row["ConstrainedOverlapCount"] / row["RankKeep"] for row in output_rows])
+    print(
+        f"predicted={len(output_rows)} exact={exact} mean_overlap={mean_overlap:.6f} "
+        f"constrained_exact={constrained_exact} constrained_mean_overlap={constrained_mean_overlap:.6f}"
+    )
     return 0
 
 

@@ -146,11 +146,12 @@ rank8DefaultOpts.Iterations = 2;
 [rank8DefaultLabels, ~] = fig4_surrogate_label_case(16, 32, 8, [2], rank8DefaultOpts);
 assert(rank8DefaultLabels.MaxConditionNumberC == 200);
 
-predictionRow = table(8, 24, 3, 50, 30, "sin", 2, "[1 12 24]", "[2 12 23]", ...
+predictionRow = table(8, 24, 3, 50, 30, "sin", 2, "[1 12 24]", "[2 12 23]", "[1 13 24]", ...
     'VariableNames', {'N', 'M', 'RankKeep', 'MaxConditionNumberC', ...
-    'MaxScanDeg', 'AngleConvention', 'Seed', 'PsoIndices', 'TransformerIndices'});
+    'MaxScanDeg', 'AngleConvention', 'Seed', 'PsoIndices', 'TransformerIndices', ...
+    'TransformerConstrainedIndices'});
 evalTable = fig4_evaluate_transformer_predictions(predictionRow);
 assert(all(ismember({'Method', 'Score', 'MaxAbsK', 'ConditionNumberC'}, ...
     evalTable.Properties.VariableNames)));
-assert(isequal(sort(unique(evalTable.Method)), ["Equal"; "PSO"; "Transformer"]));
-assert(height(evalTable) == 3);
+assert(isequal(sort(unique(evalTable.Method)), ["Equal"; "PSO"; "Transformer"; "TransformerConstrained"]));
+assert(height(evalTable) == 4);

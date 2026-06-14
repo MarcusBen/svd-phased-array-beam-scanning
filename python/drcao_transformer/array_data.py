@@ -11,8 +11,9 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
+from itertools import combinations
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 import numpy as np
 
@@ -95,6 +96,79 @@ def logits_to_topk_indices(logits: np.ndarray, rank: int) -> np.ndarray:
         raise ValueError("rank must be in [1, len(logits)]")
     top = np.argpartition(logits, -rank)[-rank:]
     return np.sort(top.astype(np.int64))
+
+
+def constrained_topk_indices(
+    logits: np.ndarray,
+    rank: int,
+    *,
+    candidate_pool: int = 16,
+    feasibility_fn: Callable[[np.ndarray], bool] | None = None,
+    score_fn: Callable[[np.ndarray], float] | None = None,
+) -> np.ndarray:
+    """Return the highest-scoring feasible combination from a top-logit pool."""
+
+    logits = np.asarray(logits)
+    if not 1 <= rank <= logits.shape[0]:
+        raise ValueError("rank must be in [1, len(logits)]")
+    pool_size = min(max(candidate_pool, rank), logits.shape[0])
+    pool = np.argpartition(logits, -pool_size)[-pool_size:]
+    pool = pool[np.argsort(logits[pool])[::-1]]
+
+    best_indices: np.ndarray | None = None
+    best_score = -np.inf
+    for candidate_tuple in combinations(pool.tolist(), rank):
+        candidate = np.sort(np.array(candidate_tuple, dtype=np.int64))
+        if feasibility_fn is not None and not feasibility_fn(candidate):
+            continue
+        score = float(np.sum(logits[candidate])) if score_fn is None else float(score_fn(candidate))
+        if score > best_score:
+            best_score = score
+            best_indices = candidate
+
+    if best_indices is None:
+        return logits_to_topk_indices(logits, rank)
+    return best_indices
+
+
+def build_weight_matrix(case: ArrayCase) -> np.ndarray:
+    """Return the complex ULA weight matrix with shape ``(N, M)``."""
+
+    scan_angles = np.linspace(0.0, case.max_scan_deg, case.scan_steps)
+    element_index = np.arange(case.element_count)[:, None]
+    phase = np.pi * element_index * _angle_projection(scan_angles, case.angle_convention)[None, :]
+    return np.exp(1j * phase)
+
+
+def svd_reconstruct_weights(weights: np.ndarray, rank: int) -> np.ndarray:
+    """Return MATLAB-style truncated-SVD reconstructed weights."""
+
+    u, singular_values, vh = np.linalg.svd(weights, full_matrices=False)
+    return (u[:, :rank] * singular_values[:rank]) @ vh[:rank, :]
+
+
+def livg_feasibility(
+    reconstructed_weights: np.ndarray,
+    indices: np.ndarray,
+    *,
+    max_abs_k: float = 20.0,
+    max_condition_number_c: float = 50.0,
+) -> dict:
+    """Compute a Python mirror of the MATLAB LIVG feasibility checks."""
+
+    c = reconstructed_weights[:, np.asarray(indices, dtype=np.int64)]
+    k = np.linalg.pinv(c) @ reconstructed_weights
+    singular_values = np.linalg.svd(c, compute_uv=False)
+    rank = int(np.linalg.matrix_rank(c))
+    condition = float(np.inf if singular_values[-1] <= 0 else singular_values[0] / singular_values[-1])
+    max_k = float(np.max(np.abs(k)))
+    feasible = rank >= len(indices) and max_k < max_abs_k and condition <= max_condition_number_c
+    return {
+        "feasible": feasible,
+        "rank_c": rank,
+        "max_abs_k": max_k,
+        "condition_number_c": condition,
+    }
 
 
 def indices_to_matlab_string(indices: np.ndarray) -> str:

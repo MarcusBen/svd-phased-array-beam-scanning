@@ -1,5 +1,41 @@
 # Research Log
 
+### 2026-06-14: constrained Transformer LIVG decoding diagnostic
+
+- Result version: `results/20260614-1122/`
+- Base commit: `cfa591e`
+- Final commit: pending
+- What changed:
+  - Added constrained Transformer top-k decoding that searches feasible LIVG combinations inside a top-logit candidate pool.
+  - Added Python mirrors for ULA weight construction, truncated SVD reconstruction, and LIVG feasibility checks.
+  - Extended prediction export with `TransformerConstrainedIndices`, constrained exact-match, and overlap metrics.
+  - Extended MATLAB prediction evaluation to include `TransformerConstrained` whenever the prediction CSV contains `TransformerConstrainedIndices`.
+- Why:
+  - The previous Transformer prediction loop showed every naive top-r prediction was infeasible. The next reproducibility step is to test whether feasibility-aware decoding can turn weak logits into physically usable LIVG choices.
+- Validation:
+  - MATLAB TDD check first failed because `fig4_evaluate_transformer_predictions` did not include `TransformerConstrained`.
+  - Python data tests passed.
+  - MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+  - The result folder contains no PDF files.
+- Important output files:
+  - `results/20260614-1122/images/fig4_transformer_prediction_evaluation.png`
+  - `results/20260614-1122/tables/fig4_transformer_constrained_predictions.csv`
+  - `results/20260614-1122/tables/fig4_transformer_prediction_evaluation.csv`
+  - `results/20260614-1122/tables/fig4_transformer_prediction_summary.csv`
+  - `results/20260614-1122/logs/transformer_constrained_prediction_export.log`
+  - `results/20260614-1122/logs/fig4_transformer_constrained_prediction_evaluation.log`
+- Observed result:
+  - Prediction export: `21` cases, naive exact matches `0`, constrained exact matches `0`.
+  - Mean PSO-label overlap stayed unchanged at `0.108503`.
+  - Feasibility improved for low ranks: rank 2, 3, and 4 changed from `0 / 3` feasible naive Transformer cases to `3 / 3` feasible constrained cases.
+  - rank 5 through rank 8 remained infeasible under `candidate_pool = 16`, because the top-logit pool did not contain a feasible combination and the decoder fell back to the naive selection.
+  - A `candidate_pool = 24` brute-force diagnostic was interrupted because exhaustive combination search was too slow for a practical default path.
+- Remaining risk:
+  - This is still a smoke model trained on only 21 rows for 3 epochs; it does not establish Transformer performance.
+  - The constrained decoder guards feasibility but does not optimize the full surrogate PSO score.
+  - The next useful step is to replace exhaustive constrained decoding with beam search or train a larger surrogate-label dataset so feasible choices enter the model's high-logit region.
+- Result type: constrained-decoding diagnostic, not a final benchmark.
+
 ### 2026-06-14: Transformer prediction evaluation loop
 
 - Result version: `results/20260614-1114/`

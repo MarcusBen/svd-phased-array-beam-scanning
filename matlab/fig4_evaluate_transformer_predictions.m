@@ -1,7 +1,8 @@
 function evaluationTable = fig4_evaluate_transformer_predictions(predictionTable)
 %FIG4_EVALUATE_TRANSFORMER_PREDICTIONS Score equal, PSO, and Transformer LIVG labels.
 
-records = cell(height(predictionTable) * 3, 1);
+hasConstrained = ismember('TransformerConstrainedIndices', predictionTable.Properties.VariableNames);
+records = cell(height(predictionTable) * (3 + double(hasConstrained)), 1);
 recordCount = 0;
 
 for rowIdx = 1:height(predictionTable)
@@ -37,6 +38,10 @@ for rowIdx = 1:height(predictionTable)
         fig4_equal_indices(M, rankKeep), ...
         parseIndexString(row.PsoIndices), ...
         parseIndexString(row.TransformerIndices)};
+    if hasConstrained
+        methods(end + 1) = "TransformerConstrained";
+        indicesList{end + 1} = parseIndexString(row.TransformerConstrainedIndices);
+    end
 
     for methodIdx = 1:numel(methods)
         indices = indicesList{methodIdx};

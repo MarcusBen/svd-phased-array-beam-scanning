@@ -1,0 +1,11 @@
+test_constrained_topk_indices_uses_feasible_candidate (test_transformer_data.TransformerDataTests.test_constrained_topk_indices_uses_feasible_candidate) ... ok
+test_equal_livg_indices_make_multihot_label (test_transformer_data.TransformerDataTests.test_equal_livg_indices_make_multihot_label) ... ok
+test_load_surrogate_label_csv_uses_pso_indices (test_transformer_data.TransformerDataTests.test_load_surrogate_label_csv_uses_pso_indices) ... ok
+test_logits_to_topk_indices_exports_matlab_string (test_transformer_data.TransformerDataTests.test_logits_to_topk_indices_exports_matlab_string) ... ok
+test_paper_case_features_are_128_by_32 (test_transformer_data.TransformerDataTests.test_paper_case_features_are_128_by_32) ... ok
+test_paper_grid_starts_with_rank_two_case (test_transformer_data.TransformerDataTests.test_paper_grid_starts_with_rank_two_case) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+OK
