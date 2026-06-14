@@ -33,6 +33,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-csv", type=Path, required=True)
     parser.add_argument("--max-cases", type=int)
     parser.add_argument("--candidate-pool", type=int, default=16)
+    parser.add_argument("--constrained-search", choices=["exhaustive", "beam"], default="exhaustive")
+    parser.add_argument("--beam-width", type=int, default=64)
     return parser.parse_args()
 
 
@@ -64,6 +66,8 @@ def main() -> int:
                 logits,
                 row.case.rank,
                 candidate_pool=args.candidate_pool,
+                search=args.constrained_search,
+                beam_width=args.beam_width,
                 feasibility_fn=lambda candidate, b=reconstructed, threshold=max_condition: livg_feasibility(
                     b,
                     candidate,

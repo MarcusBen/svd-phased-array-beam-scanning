@@ -1,5 +1,41 @@
 # Research Log
 
+### 2026-06-14: beam-search constrained Transformer decoding
+
+- Result version: `results/20260614-1132/`
+- Base commit: `fc78aae`
+- Final commit: pending
+- What changed:
+  - Added a `search="beam"` mode and `beam_width` parameter to constrained Transformer LIVG decoding.
+  - Kept exhaustive constrained search available for small candidate pools.
+  - Added `--constrained-search` and `--beam-width` to `predict_transformer_livg.py`.
+  - Added a unit test proving beam search limits feasibility checks while still finding a later feasible candidate.
+- Why:
+  - The previous `candidate_pool = 24` brute-force diagnostic became too slow. The method-level reproduction needs a constrained decoder that can inspect larger candidate pools without enumerating all combinations.
+- Validation:
+  - Python TDD check first failed because `constrained_topk_indices` did not accept `search`.
+  - Python data tests passed.
+  - MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+  - The result folder contains no PDF files.
+- Important output files:
+  - `results/20260614-1132/images/fig4_transformer_prediction_evaluation.png`
+  - `results/20260614-1132/tables/fig4_transformer_beam_predictions.csv`
+  - `results/20260614-1132/tables/fig4_transformer_beam_predictions_pool128.csv`
+  - `results/20260614-1132/tables/fig4_transformer_prediction_evaluation.csv`
+  - `results/20260614-1132/tables/fig4_transformer_prediction_summary.csv`
+  - `results/20260614-1132/logs/transformer_beam_prediction_export_pool128.log`
+  - `results/20260614-1132/logs/fig4_transformer_beam_prediction_evaluation_pool128.log`
+- Observed result:
+  - `candidate_pool = 48`, `beam_width = 512` completed quickly but matched the previous pool16 feasibility profile.
+  - `candidate_pool = 128`, `beam_width = 4096` completed in about 12 seconds for 21 cases and improved rank-5 constrained feasibility.
+  - Final pool128 feasibility by rank: constrained decoding was feasible for ranks 2, 3, 4, and 5 in all `3 / 3` seeds, but remained infeasible for ranks 6, 7, and 8.
+  - Prediction overlap with PSO labels still did not improve: constrained exact matches `0`, mean overlap `0.108503`.
+- Remaining risk:
+  - Beam search solves the practical enumeration problem, but current smoke-model logits remain too weak for high-rank prediction.
+  - The decoder is feasibility-aware but not full surrogate-PSO-score-aware.
+  - The next useful step is larger surrogate label generation/training or a PSO-score-aware reranking stage.
+- Result type: beam-search constrained-decoding diagnostic, not a final benchmark.
+
 ### 2026-06-14: constrained Transformer LIVG decoding diagnostic
 
 - Result version: `results/20260614-1122/`

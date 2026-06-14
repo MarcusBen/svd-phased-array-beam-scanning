@@ -73,6 +73,20 @@ class TransformerDataTests(unittest.TestCase):
         )
         self.assertEqual(indices.tolist(), [0, 2])
 
+    def test_constrained_topk_indices_beam_search_limits_candidates(self):
+        logits = np.array([8.0, 7.0, 6.0, 5.0, 4.0, 3.0], dtype=np.float32)
+        calls = []
+        indices = constrained_topk_indices(
+            logits,
+            rank=3,
+            candidate_pool=6,
+            search="beam",
+            beam_width=2,
+            feasibility_fn=lambda candidate: calls.append(candidate.tolist()) or candidate.tolist() == [0, 1, 3],
+        )
+        self.assertEqual(indices.tolist(), [0, 1, 3])
+        self.assertEqual(calls, [[0, 1, 2], [0, 1, 3]])
+
 
 if __name__ == "__main__":
     unittest.main()

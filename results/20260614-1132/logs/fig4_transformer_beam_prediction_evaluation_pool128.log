@@ -1,0 +1,33 @@
+    RankKeep             Method             MeanFiniteScore    FeasibleCount    CaseCount    MeanMaxAbsK    MeanConditionNumberC
+    ________    ________________________    _______________    _____________    _________    ___________    ____________________
+
+       2        "Equal"                             NaN              0              3            37.242              13.706     
+       2        "PSO"                            1.9535              3              3            1.0029              1.0005     
+       2        "Transformer"                       NaN              0              3            226.17              158.12     
+       2        "TransformerConstrained"         1.9702              3              3            4.2416              4.2314     
+       3        "Equal"                         0.74344              3              3            6.6615              8.4404     
+       3        "PSO"                            0.7184              3              3            1.0044              1.0204     
+       3        "Transformer"                       NaN              0              3             125.4              189.12     
+       3        "TransformerConstrained"        0.75462              3              3            10.448              21.891     
+       4        "Equal"                         0.25669              3              3            1.7984              2.8978     
+       4        "PSO"                           0.24811              3              3            1.0039              1.0269     
+       4        "Transformer"                       NaN              0              3            46.958              115.43     
+       4        "TransformerConstrained"        0.29504              3              3            18.725              44.695     
+       5        "Equal"                        0.058324              3              3            1.0457              1.1864     
+       5        "PSO"                          0.057894              3              3            1.0211              1.1062     
+       5        "Transformer"                       NaN              0              3            796.58                1870     
+       5        "TransformerConstrained"        0.10552              3              3            19.141              49.855     
+       6        "Equal"                        0.024115              3              3            1.0161              2.8792     
+       6        "PSO"                          0.023678              3              3            1.0034              2.7122     
+       6        "Transformer"                       NaN              0              3             29848               97416     
+       6        "TransformerConstrained"            NaN              0              3             29848               97416     
+       7        "Equal"                          0.0303              3              3            1.0867              14.687     
+       7        "PSO"                          0.027675              3              3            1.0072              11.054     
+       7        "Transformer"                       NaN              0              3             60604          2.2384e+05     
+       7        "TransformerConstrained"            NaN              0              3             60604          2.2384e+05     
+       8        "Equal"                        0.046771              3              3            1.1875               98.68     
+       8        "PSO"                          0.041024              3              3            1.0177              54.764     
+       8        "Transformer"                       NaN              0              3         2.009e+06          1.4202e+07     
+       8        "TransformerConstrained"            NaN              0              3         2.009e+06          1.4202e+07     
+
+Fig.4 Transformer prediction evaluation complete.

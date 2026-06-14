@@ -103,6 +103,8 @@ def constrained_topk_indices(
     rank: int,
     *,
     candidate_pool: int = 16,
+    search: str = "exhaustive",
+    beam_width: int = 64,
     feasibility_fn: Callable[[np.ndarray], bool] | None = None,
     score_fn: Callable[[np.ndarray], float] | None = None,
 ) -> np.ndarray:
@@ -115,6 +117,18 @@ def constrained_topk_indices(
     pool = np.argpartition(logits, -pool_size)[-pool_size:]
     pool = pool[np.argsort(logits[pool])[::-1]]
 
+    if search == "beam":
+        return _beam_constrained_topk_indices(
+            logits,
+            pool,
+            rank,
+            beam_width=beam_width,
+            feasibility_fn=feasibility_fn,
+            score_fn=score_fn,
+        )
+    if search != "exhaustive":
+        raise ValueError("search must be 'exhaustive' or 'beam'")
+
     best_indices: np.ndarray | None = None
     best_score = -np.inf
     for candidate_tuple in combinations(pool.tolist(), rank):
@@ -122,6 +136,47 @@ def constrained_topk_indices(
         if feasibility_fn is not None and not feasibility_fn(candidate):
             continue
         score = float(np.sum(logits[candidate])) if score_fn is None else float(score_fn(candidate))
+        if score > best_score:
+            best_score = score
+            best_indices = candidate
+
+    if best_indices is None:
+        return logits_to_topk_indices(logits, rank)
+    return best_indices
+
+
+def _beam_constrained_topk_indices(
+    logits: np.ndarray,
+    pool: np.ndarray,
+    rank: int,
+    *,
+    beam_width: int,
+    feasibility_fn: Callable[[np.ndarray], bool] | None,
+    score_fn: Callable[[np.ndarray], float] | None,
+) -> np.ndarray:
+    if beam_width < 1:
+        raise ValueError("beam_width must be >= 1")
+
+    beams: list[tuple[tuple[int, ...], float]] = [(tuple(), 0.0)]
+    for _ in range(rank):
+        expanded: list[tuple[tuple[int, ...], float]] = []
+        for positions, score in beams:
+            start = positions[-1] + 1 if positions else 0
+            for pool_pos in range(start, pool.shape[0]):
+                index = int(pool[pool_pos])
+                expanded.append((positions + (pool_pos,), score + float(logits[index])))
+        expanded.sort(key=lambda item: item[1], reverse=True)
+        beams = expanded[:beam_width]
+        if not beams:
+            break
+
+    best_indices: np.ndarray | None = None
+    best_score = -np.inf
+    for positions, logit_score in beams:
+        candidate = np.sort(np.array([pool[pos] for pos in positions], dtype=np.int64))
+        if feasibility_fn is not None and not feasibility_fn(candidate):
+            continue
+        score = logit_score if score_fn is None else float(score_fn(candidate))
         if score > best_score:
             best_score = score
             best_indices = candidate
