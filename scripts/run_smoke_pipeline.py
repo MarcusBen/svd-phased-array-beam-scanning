@@ -50,6 +50,9 @@ def build_pipeline_plan(
     epochs: int,
     candidate_pool: int,
     beam_width: int,
+    positive_weight: str = "auto",
+    learning_rate: float = 1e-3,
+    seed: int = 7,
     matlab_bin: Path = DEFAULT_MATLAB,
     python_bin: Path = DEFAULT_PYTHON,
 ) -> PipelinePlan:
@@ -98,6 +101,12 @@ def build_pipeline_plan(
                 str(max_cases),
                 "--epochs",
                 str(epochs),
+                "--positive-weight",
+                positive_weight,
+                "--learning-rate",
+                str(learning_rate),
+                "--seed",
+                str(seed),
             ],
             log_path=logs_dir / "03_transformer_train.log",
             env={"PYTHONPATH": str(root / "python")},
@@ -172,6 +181,9 @@ def build_pipeline_plan(
         "engineering_assumptions": {
             "surrogate_objective": "Stability-aware PSO label objective because the paper does not publish full objective/constraints.",
             "training": f"Smoke training uses max_cases={max_cases}, epochs={epochs}.",
+            "positive_weight": positive_weight,
+            "learning_rate": learning_rate,
+            "seed": seed,
             "decoding": f"Beam constrained decoding uses candidate_pool={candidate_pool}, beam_width={beam_width}.",
         },
     }
@@ -226,6 +238,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--candidate-pool", type=int, default=128)
     parser.add_argument("--beam-width", type=int, default=4096)
+    parser.add_argument("--positive-weight", default="auto")
+    parser.add_argument("--learning-rate", type=float, default=1e-3)
+    parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--matlab-bin", type=Path, default=DEFAULT_MATLAB)
     parser.add_argument("--python-bin", type=Path, default=DEFAULT_PYTHON)
     parser.add_argument("--dry-run", action="store_true")
@@ -242,6 +257,9 @@ def main() -> int:
         epochs=args.epochs,
         candidate_pool=args.candidate_pool,
         beam_width=args.beam_width,
+        positive_weight=args.positive_weight,
+        learning_rate=args.learning_rate,
+        seed=args.seed,
         matlab_bin=args.matlab_bin,
         python_bin=args.python_bin,
     )

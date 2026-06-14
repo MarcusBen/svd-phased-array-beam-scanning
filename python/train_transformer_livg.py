@@ -34,7 +34,28 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=2)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--label-csv", type=Path)
+    parser.add_argument("--learning-rate", type=float, default=2e-4)
+    parser.add_argument("--positive-weight", default="none")
+    parser.add_argument("--seed", type=int, default=7)
     return parser.parse_args()
+
+
+def compute_positive_weight(targets: np.ndarray, setting: str) -> float:
+    """Return BCE positive-class weight for sparse multi-hot targets."""
+
+    setting = str(setting).strip().lower()
+    if setting == "none":
+        return 1.0
+    if setting == "auto":
+        positives = float(np.sum(targets))
+        negatives = float(targets.size - positives)
+        if positives <= 0:
+            return 1.0
+        return negatives / positives
+    value = float(setting)
+    if value <= 0:
+        raise ValueError("positive weight must be > 0")
+    return value
 
 
 def main() -> int:
@@ -64,16 +85,21 @@ def main() -> int:
     if not features:
         raise ValueError("No training cases were loaded.")
 
+    target_array = np.stack(targets)
     x = torch.tensor(np.stack(features), dtype=torch.float32)
-    y = torch.tensor(np.stack(targets), dtype=torch.float32)
+    y = torch.tensor(target_array, dtype=torch.float32)
 
     device = torch.device("mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else "cpu")
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
     model = build_model().to(device)
     x = x.to(device)
     y = y.to(device)
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=2e-4, weight_decay=1e-3)
-    loss_fn = nn.BCEWithLogitsLoss()
+    positive_weight = compute_positive_weight(target_array, args.positive_weight)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-3)
+    pos_weight_tensor = torch.tensor(positive_weight, dtype=torch.float32, device=device)
+    loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight_tensor)
     history = []
     model.train()
     for epoch in range(1, args.epochs + 1):
@@ -82,7 +108,15 @@ def main() -> int:
         loss = loss_fn(logits, y)
         loss.backward()
         optimizer.step()
-        history.append({"epoch": epoch, "loss": float(loss.detach().cpu())})
+        history.append(
+            {
+                "epoch": epoch,
+                "loss": float(loss.detach().cpu()),
+                "positive_weight": positive_weight,
+                "learning_rate": args.learning_rate,
+                "seed": args.seed,
+            }
+        )
         print(f"epoch={epoch} loss={history[-1]['loss']:.6f}")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)

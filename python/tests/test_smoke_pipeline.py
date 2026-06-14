@@ -27,6 +27,9 @@ class SmokePipelineTests(unittest.TestCase):
             epochs=3,
             candidate_pool=128,
             beam_width=4096,
+            positive_weight="auto",
+            learning_rate=1e-3,
+            seed=7,
         )
 
         self.assertEqual(
@@ -49,6 +52,9 @@ class SmokePipelineTests(unittest.TestCase):
         self.assertIn("run_reproduction_trend_diagnostics.m", command_text)
         self.assertIn("--constrained-search", command_text)
         self.assertIn("beam", command_text)
+        self.assertIn("--positive-weight", command_text)
+        self.assertIn("auto", command_text)
+        self.assertIn("--learning-rate", command_text)
         self.assertTrue(plan.label_csv.name.endswith("_labels.csv"))
         self.assertTrue(plan.prediction_csv.name.endswith("_predictions.csv"))
         self.assertTrue(plan.model_path.name.endswith(".pt"))

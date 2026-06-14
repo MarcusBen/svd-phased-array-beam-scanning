@@ -447,6 +447,41 @@
   - The very large objective tail indicates some random LIVG choices are numerically poor or penalty-dominated, so optimized label generation should use hard feasibility filtering and component-level diagnostics.
 - Result type: diagnostic/proof-of-trend run, not a final benchmark.
 
+### 2026-06-14: weighted Transformer sparse-label diagnostic
+
+- Result version: `results/20260614-1323/`
+- Base commit: `3f4b32d`
+- Final commit: `TBD`
+- What changed:
+  - Added configurable `--positive-weight`, `--learning-rate`, and `--seed` options to `python/train_transformer_livg.py`.
+  - Added `compute_positive_weight()` for sparse multi-hot LIVG targets.
+  - Updated the one-command smoke pipeline so Transformer training defaults to `--positive-weight auto`, `--learning-rate 1e-3`, and `--seed 7`.
+  - Added unit coverage for automatic positive-class weighting and pipeline command construction.
+- Why:
+  - The previous Transformer smoke model had very low label overlap because sparse LIVG labels make ordinary BCE favor negative predictions. This run tests whether positive-class weighting improves the training signal before scaling up the Transformer reproduction.
+- Validation:
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 9 tests.
+  - MATLAB smoke tests for Fig.3, Fig.4, composite figures, and trend diagnostics exited with status 0.
+  - Focused weighted training ran for 120 epochs on 21 surrogate PSO-label cases.
+  - PNG output was checked as nonblank, and no PDF figures were generated.
+- Important output files:
+  - `results/20260614-1323/RUN_NOTES.md`
+  - `results/20260614-1323/manifest.md`
+  - `results/20260614-1323/data/transformer-weighted-overfit/training_history.json`
+  - `results/20260614-1323/tables/fig4_transformer_weighted_predictions.csv`
+  - `results/20260614-1323/tables/fig4_transformer_prediction_summary.csv`
+  - `results/20260614-1323/images/fig4_transformer_prediction_evaluation.png`
+- Observed result:
+  - Weighted training loss changed from `1.355064` to `0.587763`.
+  - Prediction export reported `exact=0/21`, `mean_overlap=0.293367`, `constrained_exact=0/21`, and `constrained_mean_overlap=0.290816`.
+  - Compared with `results/20260614-1314/`, mean overlap improved from `0.017857` to about `0.29`, but exact label recovery remained zero.
+  - Beam-constrained predictions became feasible for ranks 2 through 8, while unconstrained Transformer predictions were still infeasible for ranks 2, 7, and 8.
+- Remaining risk:
+  - This is still a method-level diagnostic, not the paper's final Transformer reproduction.
+  - The model is trained on a small local surrogate-label set rather than the author's unpublished training labels.
+  - Rank 7 and 8 constrained Transformer selections remain less stable than PSO, especially in condition number.
+- Result type: proof-of-trend diagnostic.
+
 ### 2026-06-12: rerun full flow with local PyTorch
 
 - Result version: `results/20260612-1415/`
