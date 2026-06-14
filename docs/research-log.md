@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1107/`
 - Base commit: `3f632e8`
-- Final commit: pending
+- Final commit: `47e4119`
 - What changed:
   - Added `run_fig4_surrogate_label_dataset.m` to generate a medium-scale MATLAB surrogate PSO label dataset for `N = 16`, ranks `2:8`, and seeds `[11, 17, 23]`.
   - Extended `fig4_surrogate_label_case.m` output metadata with `MaxScanDeg` and `AngleConvention` so exported CSV labels are self-describing.

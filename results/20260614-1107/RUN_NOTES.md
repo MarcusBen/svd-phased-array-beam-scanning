@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1107`
 - Base commit: `3f632e8`
-- Final commit: pending
+- Final commit: `47e4119`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: MATLAB surrogate label dataset generator and Python surrogate-label loader/training path.
