@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1257/`
 - Base commit: `203ceb7`
-- Final commit: pending
+- Final commit: `73eb8d6`
 - What changed:
   - Added `scripts/run_smoke_pipeline.py`, a single-command smoke pipeline for surrogate PSO label generation, Transformer training, Transformer prediction, and MATLAB LIVG evaluation.
   - Added `python/tests/test_smoke_pipeline.py` to verify the pipeline step order and key output paths.
