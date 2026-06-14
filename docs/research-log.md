@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1026/`
 - Base commit: `e0ca19e`
-- Final commit: pending
+- Final commit: `abcc5e1`
 - What changed:
   - Added `fig4_livg_feasibility.m` to compute `rank(C)`, `cond(C)`, singular values, `max|K|`, and feasibility flags.
   - Extended `fig4_livg_variant_metrics.m` so hard objective constraints can include full-rank, condition-number, singular-value, and K-range checks.

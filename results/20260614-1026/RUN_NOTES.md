@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1026`
 - Base commit: `e0ca19e`
-- Final commit: pending
+- Final commit: `abcc5e1`
 - Git status before run:
   - Existing untracked files in `docs/`: source paper PDF and generated report files.
   - Source changes in this batch: LIVG feasibility checks and Fig.4 constraint diagnostic script.
