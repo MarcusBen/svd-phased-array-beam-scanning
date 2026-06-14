@@ -87,6 +87,23 @@ def indices_to_multihot(indices: np.ndarray, scan_steps: int = 128) -> np.ndarra
     return target
 
 
+def logits_to_topk_indices(logits: np.ndarray, rank: int) -> np.ndarray:
+    """Return sorted zero-based top-k scan-state indices from model logits."""
+
+    logits = np.asarray(logits)
+    if not 1 <= rank <= logits.shape[0]:
+        raise ValueError("rank must be in [1, len(logits)]")
+    top = np.argpartition(logits, -rank)[-rank:]
+    return np.sort(top.astype(np.int64))
+
+
+def indices_to_matlab_string(indices: np.ndarray) -> str:
+    """Format zero-based indices as a MATLAB-style one-based vector string."""
+
+    one_based = np.asarray(indices, dtype=np.int64) + 1
+    return "[" + " ".join(str(int(value)) for value in one_based) + "]"
+
+
 def _parse_matlab_indices(value: str) -> np.ndarray:
     """Parse MATLAB-style one-based index strings like ``[15 46 77 110]``."""
 

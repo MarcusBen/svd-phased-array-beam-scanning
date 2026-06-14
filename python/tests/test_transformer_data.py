@@ -11,6 +11,8 @@ from drcao_transformer.array_data import (
     indices_to_multihot,
     iter_paper_cases,
     load_surrogate_label_csv,
+    logits_to_topk_indices,
+    indices_to_matlab_string,
 )
 
 
@@ -53,6 +55,12 @@ class TransformerDataTests(unittest.TestCase):
         self.assertEqual(rows[0].target.shape, (128,))
         self.assertEqual(float(rows[0].target.sum()), 4.0)
         self.assertEqual(rows[0].metadata["seed"], 11)
+
+    def test_logits_to_topk_indices_exports_matlab_string(self):
+        logits = np.array([0.1, 4.0, -1.0, 3.5, 2.0], dtype=np.float32)
+        indices = logits_to_topk_indices(logits, rank=2)
+        self.assertEqual(indices.tolist(), [1, 3])
+        self.assertEqual(indices_to_matlab_string(indices), "[2 4]")
 
 
 if __name__ == "__main__":

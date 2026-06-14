@@ -1,5 +1,38 @@
 # Research Log
 
+### 2026-06-14: Transformer prediction evaluation loop
+
+- Result version: `results/20260614-1114/`
+- Base commit: `ab3e21f`
+- Final commit: pending
+- What changed:
+  - Added Python top-k prediction helpers and `predict_transformer_livg.py` to export Transformer-predicted LIVG indices.
+  - Added `fig4_evaluate_transformer_predictions.m` and `run_fig4_transformer_prediction_evaluation.m` to evaluate Equal, PSO, and Transformer labels with the same surrogate score and stability metrics.
+  - Added tests for top-k prediction export and MATLAB prediction evaluation table shape.
+- Why:
+  - The method-level reproduction needs to close the loop from Transformer prediction back to LIVG reconstruction metrics, not just show that training loss decreases.
+- Validation:
+  - Python TDD check first failed because `logits_to_topk_indices` did not exist.
+  - MATLAB TDD check first failed because `fig4_evaluate_transformer_predictions` did not exist.
+  - Full Python data tests passed.
+  - Full MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+- Important output files:
+  - `results/20260614-1114/images/fig4_transformer_prediction_evaluation.png`
+  - `results/20260614-1114/tables/fig4_transformer_predictions.csv`
+  - `results/20260614-1114/tables/fig4_transformer_prediction_evaluation.csv`
+  - `results/20260614-1114/tables/fig4_transformer_prediction_summary.csv`
+  - `results/20260614-1114/logs/transformer_prediction_export.log`
+  - `results/20260614-1114/logs/fig4_transformer_prediction_evaluation.log`
+- Observed result:
+  - Prediction export: `21` cases, `0` exact PSO-label matches, mean overlap `0.108503`.
+  - Transformer predicted labels were infeasible for every rank under the current 3-epoch smoke model.
+  - PSO labels remained feasible for all evaluated rows and had much lower `max|K|` and `cond(C)` than Transformer predictions.
+  - No PDF files were produced in `results/20260614-1114/`.
+- Remaining risk:
+  - This is a smoke model trained on only 21 rows for 3 epochs; the negative prediction quality should not be treated as a final Transformer result.
+  - Next steps should add stronger training, train/validation split, constrained decoding, or larger surrogate label datasets before making performance claims.
+- Result type: Transformer prediction evaluation smoke run, not a final benchmark.
+
 ### 2026-06-14: surrogate label dataset connected to Transformer
 
 - Result version: `results/20260614-1107/`
