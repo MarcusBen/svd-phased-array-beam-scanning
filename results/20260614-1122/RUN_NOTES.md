@@ -2,7 +2,7 @@
 
 - Result version: `20260614-1122`
 - Base commit: `cfa591e`
-- Final commit: pending
+- Final commit: `31e8e49`
 - Result type: constrained Transformer decoding smoke/diagnostic run, not a final benchmark
 
 ## Git Status Before Run

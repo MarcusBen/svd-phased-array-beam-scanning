@@ -4,7 +4,7 @@
 
 - Result version: `results/20260614-1122/`
 - Base commit: `cfa591e`
-- Final commit: pending
+- Final commit: `31e8e49`
 - What changed:
   - Added constrained Transformer top-k decoding that searches feasible LIVG combinations inside a top-logit candidate pool.
   - Added Python mirrors for ULA weight construction, truncated SVD reconstruction, and LIVG feasibility checks.
