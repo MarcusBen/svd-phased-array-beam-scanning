@@ -49,6 +49,20 @@ class TransformerTrainingTests(unittest.TestCase):
         self.assertEqual(float(softened[0, 0]), 0.0)
         self.assertTrue(np.all(softened <= 1.0))
 
+    def test_filter_label_rows_by_rank_keeps_requested_rank(self):
+        train = load_train_module()
+
+        class Row:
+            def __init__(self, rank):
+                self.case = type("Case", (), {"rank": rank})()
+
+        rows = [Row(2), Row(4), Row(4)]
+        filtered = train.filter_label_rows_by_rank(rows, rank_filter=4)
+
+        self.assertEqual(len(filtered), 2)
+        self.assertTrue(all(row.case.rank == 4 for row in filtered))
+        self.assertEqual(train.filter_label_rows_by_rank(rows, rank_filter=None), rows)
+
 
 if __name__ == "__main__":
     unittest.main()

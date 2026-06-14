@@ -54,6 +54,7 @@ def build_pipeline_plan(
     learning_rate: float = 1e-3,
     seed: int = 7,
     label_smoothing_sigma: float = 0.0,
+    rank_filter: int | None = None,
     label_n_values: str = "16",
     label_rank_values: str = "2:8",
     label_max_scan_deg_values: str = "30",
@@ -74,6 +75,47 @@ def build_pipeline_plan(
     prediction_csv = tables_dir / "fig4_transformer_beam_predictions.csv"
 
     matlab_prefix = f"addpath(genpath('{root / 'matlab'}'));"
+    train_command = [
+        str(python_bin),
+        str(root / "python" / "train_transformer_livg.py"),
+        "--label-csv",
+        str(label_csv),
+        "--output-dir",
+        str(model_dir),
+        "--max-cases",
+        str(max_cases),
+        "--epochs",
+        str(epochs),
+        "--positive-weight",
+        positive_weight,
+        "--learning-rate",
+        str(learning_rate),
+        "--seed",
+        str(seed),
+        "--label-smoothing-sigma",
+        str(label_smoothing_sigma),
+    ]
+    predict_command = [
+        str(python_bin),
+        str(root / "python" / "predict_transformer_livg.py"),
+        "--label-csv",
+        str(label_csv),
+        "--model-path",
+        str(model_path),
+        "--output-csv",
+        str(prediction_csv),
+        "--max-cases",
+        str(max_cases),
+        "--candidate-pool",
+        str(candidate_pool),
+        "--constrained-search",
+        "beam",
+        "--beam-width",
+        str(beam_width),
+    ]
+    if rank_filter is not None:
+        train_command.extend(["--rank-filter", str(rank_filter)])
+        predict_command.extend(["--rank-filter", str(rank_filter)])
     steps = [
         PipelineStep(
             name="paper-style-composites",
@@ -105,49 +147,13 @@ def build_pipeline_plan(
         ),
         PipelineStep(
             name="transformer-train",
-            command=[
-                str(python_bin),
-                str(root / "python" / "train_transformer_livg.py"),
-                "--label-csv",
-                str(label_csv),
-                "--output-dir",
-                str(model_dir),
-                "--max-cases",
-                str(max_cases),
-                "--epochs",
-                str(epochs),
-                "--positive-weight",
-                positive_weight,
-                "--learning-rate",
-                str(learning_rate),
-                "--seed",
-                str(seed),
-                "--label-smoothing-sigma",
-                str(label_smoothing_sigma),
-            ],
+            command=train_command,
             log_path=logs_dir / "03_transformer_train.log",
             env={"PYTHONPATH": str(root / "python")},
         ),
         PipelineStep(
             name="transformer-predict",
-            command=[
-                str(python_bin),
-                str(root / "python" / "predict_transformer_livg.py"),
-                "--label-csv",
-                str(label_csv),
-                "--model-path",
-                str(model_path),
-                "--output-csv",
-                str(prediction_csv),
-                "--max-cases",
-                str(max_cases),
-                "--candidate-pool",
-                str(candidate_pool),
-                "--constrained-search",
-                "beam",
-                "--beam-width",
-                str(beam_width),
-            ],
+            command=predict_command,
             log_path=logs_dir / "04_transformer_predict.log",
             env={"PYTHONPATH": str(root / "python")},
         ),
@@ -222,6 +228,7 @@ def build_pipeline_plan(
             "learning_rate": learning_rate,
             "seed": seed,
             "label_smoothing_sigma": label_smoothing_sigma,
+            "rank_filter": rank_filter,
             "decoding": f"Beam constrained decoding uses candidate_pool={candidate_pool}, beam_width={beam_width}.",
         },
     }
@@ -280,6 +287,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--label-smoothing-sigma", type=float, default=0.0)
+    parser.add_argument("--rank-filter", type=int)
     parser.add_argument("--label-n-values", default="16")
     parser.add_argument("--label-rank-values", default="2:8")
     parser.add_argument("--label-max-scan-deg-values", default="30")
@@ -306,6 +314,7 @@ def main() -> int:
         learning_rate=args.learning_rate,
         seed=args.seed,
         label_smoothing_sigma=args.label_smoothing_sigma,
+        rank_filter=args.rank_filter,
         label_n_values=args.label_n_values,
         label_rank_values=args.label_rank_values,
         label_max_scan_deg_values=args.label_max_scan_deg_values,

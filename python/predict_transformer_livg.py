@@ -35,6 +35,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--candidate-pool", type=int, default=16)
     parser.add_argument("--constrained-search", choices=["exhaustive", "beam"], default="exhaustive")
     parser.add_argument("--beam-width", type=int, default=64)
+    parser.add_argument("--rank-filter", type=int)
     return parser.parse_args()
 
 
@@ -43,6 +44,8 @@ def main() -> int:
     torch, _ = require_torch()
 
     rows = load_surrogate_label_csv(args.label_csv)
+    if args.rank_filter is not None:
+        rows = [row for row in rows if row.case.rank == args.rank_filter]
     if args.max_cases:
         rows = rows[: args.max_cases]
     if not rows:

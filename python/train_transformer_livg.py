@@ -38,6 +38,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--positive-weight", default="none")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--label-smoothing-sigma", type=float, default=0.0)
+    parser.add_argument("--rank-filter", type=int)
     return parser.parse_args()
 
 
@@ -80,6 +81,12 @@ def make_soft_targets(targets: np.ndarray, sigma: float) -> np.ndarray:
     return np.clip(softened, 0.0, 1.0)
 
 
+def filter_label_rows_by_rank(rows, rank_filter: int | None):
+    if rank_filter is None:
+        return rows
+    return [row for row in rows if row.case.rank == rank_filter]
+
+
 def main() -> int:
     args = parse_args()
     try:
@@ -92,7 +99,8 @@ def main() -> int:
     targets = []
     metadata = []
     if args.label_csv:
-        label_rows = load_surrogate_label_csv(args.label_csv)[: args.max_cases]
+        label_rows = filter_label_rows_by_rank(load_surrogate_label_csv(args.label_csv), args.rank_filter)
+        label_rows = label_rows[: args.max_cases]
         for row in label_rows:
             features.append(build_weight_features(row.case))
             targets.append(row.target)
@@ -139,6 +147,7 @@ def main() -> int:
                 "learning_rate": args.learning_rate,
                 "seed": args.seed,
                 "label_smoothing_sigma": args.label_smoothing_sigma,
+                "rank_filter": args.rank_filter,
             }
         )
         print(f"epoch={epoch} loss={history[-1]['loss']:.6f}")

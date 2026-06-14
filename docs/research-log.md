@@ -1,5 +1,40 @@
 # Research Log
 
+### 2026-06-14: rank-filter Transformer root-cause diagnostic
+
+- Result version: `results/20260614-1404/`
+- Base commit: `7d7490d`
+- Final commit: `TBD`
+- What changed:
+  - Added a `--rank-filter` option to Transformer training and prediction.
+  - Added rank-filter wiring to the one-command smoke pipeline.
+  - Added tests documenting that the current `128 x 32` weight features do not encode rank.
+  - Added tests for rank-filtered labels, pipeline command construction, and the status-summary explanation gate.
+  - Generated a rank-4 focused Transformer diagnostic from the stronger PSO-label set in `results/20260614-1347/`.
+- Why:
+  - The previous mixed-rank Transformer used identical input features for cases that differed only by rank, while the LIVG targets changed with rank. That makes the all-rank model ambiguous under the current paper-style input representation.
+- Validation:
+  - `PYTHONPATH=python /Users/bbb/.local/bin/python3 -m unittest discover -s python/tests -v` passed 15 tests.
+  - MATLAB tests for Fig.3, Fig.4, composite figures, and reproduction trend diagnostics exited with status 0.
+  - PNG output `results/20260614-1404/images/fig4_transformer_prediction_evaluation.png` was checked as nonblank and no PDF figures were generated.
+- Important output files:
+  - `results/20260614-1404/RUN_NOTES.md`
+  - `results/20260614-1404/manifest.md`
+  - `results/20260614-1404/data/transformer-rank4-hard/livg_transformer_smoke.pt`
+  - `results/20260614-1404/tables/fig4_transformer_rank4_predictions.csv`
+  - `results/20260614-1404/tables/fig4_transformer_prediction_evaluation.csv`
+  - `results/20260614-1404/tables/reproduction_status_summary.csv`
+  - `results/20260614-1404/images/fig4_transformer_prediction_evaluation.png`
+- Observed result:
+  - Rank-4 hard-label training reached loss `0.047769` after 180 epochs.
+  - Prediction export reported `exact=8/12`, `mean_overlap=0.875000`, `constrained_exact=8/12`, and `constrained_mean_overlap=0.875000`.
+  - MATLAB evaluation reported constrained Transformer feasibility `12/12` for rank 4.
+  - The local reproduction-status audit passed all current gates for this rank-4 focused diagnostic.
+- Remaining risk:
+  - This is not a full all-rank Transformer reproduction. The next method decision is whether to train separate per-rank models or add rank conditioning to the input.
+  - The PSO labels remain local surrogate labels because the paper's exact PSO objective details, author labels, and hardware data are not public.
+- Result type: focused root-cause diagnostic and rank-4 proof-of-learnability, not final benchmark.
+
 ### 2026-06-14: core reproduction trend diagnostics
 
 - Result version: `results/20260614-1314/`

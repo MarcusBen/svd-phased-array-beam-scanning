@@ -26,6 +26,11 @@ class TransformerDataTests(unittest.TestCase):
         self.assertGreater(np.linalg.norm(features[:, :8]), 0)
         self.assertEqual(float(np.linalg.norm(features[:, 8:16])), 0.0)
 
+    def test_weight_features_do_not_encode_rank(self):
+        rank2 = build_weight_features(ArrayCase(element_count=8, max_scan_deg=30, rank=2))
+        rank4 = build_weight_features(ArrayCase(element_count=8, max_scan_deg=30, rank=4))
+        np.testing.assert_array_equal(rank2, rank4)
+
     def test_equal_livg_indices_make_multihot_label(self):
         indices = equal_livg_indices(scan_steps=128, rank=4)
         self.assertEqual(indices.tolist(), [0, 42, 85, 127])

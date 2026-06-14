@@ -149,6 +149,59 @@ class ReproductionStatusSummaryTests(unittest.TestCase):
             self.assertTrue(summary["transformer_outputs_feasible_sets"]["passed"])
             self.assertFalse(summary["transformer_learns_livg"]["passed"])
 
+    def test_difference_explanation_passes_when_transformer_learns(self):
+        status = load_status_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            result_dir = Path(tmp)
+            tables = result_dir / "tables"
+            tables.mkdir()
+
+            write_csv(
+                tables / "reproduction_svd_rank_trend.csv",
+                [
+                    {"RankKeep": 2, "RelativeMatrixError": 0.7, "MeanAbsPatternError": 0.08},
+                    {"RankKeep": 4, "RelativeMatrixError": 0.5, "MeanAbsPatternError": 0.05},
+                ],
+            )
+            write_csv(
+                tables / "reproduction_livg_pso_trend.csv",
+                [
+                    {
+                        "RankKeep": 4,
+                        "SeedCount": 3,
+                        "FeasibleSeedCount": 3,
+                        "MeanMaxKReduction": 1.0,
+                        "MeanCondReduction": 0.5,
+                    },
+                ],
+            )
+            write_csv(
+                tables / "fig4_transformer_prediction_summary.csv",
+                [
+                    {
+                        "RankKeep": 4,
+                        "Method": "TransformerConstrained",
+                        "FeasibleCount": 3,
+                        "CaseCount": 3,
+                        "MeanMaxAbsK": 5.0,
+                        "MeanConditionNumberC": 4.0,
+                    },
+                ],
+            )
+            write_csv(
+                tables / "fig4_transformer_beam_predictions.csv",
+                [
+                    {"ExactMatch": 1, "ConstrainedExactMatch": 1, "OverlapCount": 4, "ConstrainedOverlapCount": 4, "RankKeep": 4},
+                    {"ExactMatch": 1, "ConstrainedExactMatch": 1, "OverlapCount": 4, "ConstrainedOverlapCount": 4, "RankKeep": 4},
+                    {"ExactMatch": 0, "ConstrainedExactMatch": 0, "OverlapCount": 3, "ConstrainedOverlapCount": 3, "RankKeep": 4},
+                ],
+            )
+
+            summary = status.build_summary(result_dir)
+
+            self.assertTrue(summary["transformer_learns_livg"]["passed"])
+            self.assertTrue(summary["difference_explanation_needed"]["passed"])
+
 
 if __name__ == "__main__":
     unittest.main()
