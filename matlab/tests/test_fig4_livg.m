@@ -66,3 +66,19 @@ fig3_export(fig, tmpBase);
 close(fig);
 assert(isfile([tmpBase '.png']));
 assert(~isfile([tmpBase '.pdf']));
+
+variantOpts = struct('PatternNormalization', 'none', 'AmplitudeScale', 'db', ...
+    'KConstraintMode', 'hard', 'KConstraintMax', 0.1);
+variantMetrics = fig4_livg_variant_metrics(B, BhatEqual, KEqual, B, ...
+    thetaGridDeg, scanAnglesDeg, 'cos', variantOpts);
+assert(isfield(variantMetrics, 'VariantName'));
+assert(isfield(variantMetrics, 'RawObjective'));
+assert(isinf(variantMetrics.Objective));
+assert(~variantMetrics.KConstraintSatisfied);
+
+customScoreOpts = struct('SwarmSize', 5, 'Iterations', 3, 'Seed', 5, ...
+    'ScoreFunction', @(Bhat, K, indices) sum(indices));
+[customIdx, customHistory] = fig4_pso_select_livg(B, rankKeep, ...
+    thetaGridDeg, scanAnglesDeg, customScoreOpts);
+assert(numel(customIdx) == rankKeep);
+assert(customHistory.BestScore(end) <= customHistory.BestScore(1) + 1e-12);

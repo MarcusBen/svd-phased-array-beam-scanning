@@ -95,8 +95,12 @@ history = table((1:iterations).', historyBestScore, historyBestIndices, ...
     function [score, repaired] = evaluate(candidate)
         repaired = repairIndices(candidate, M, rankKeep);
         [Bhat, K] = fig4_livg_reconstruct(B, repaired);
-        metrics = fig4_livg_metrics(B, Bhat, K, objectiveTargetPattern, thetaGridDeg, scanAnglesDeg, angleConvention, opts);
-        score = metrics.Objective;
+        if isfield(opts, 'ScoreFunction')
+            score = opts.ScoreFunction(Bhat, K, repaired);
+        else
+            metrics = fig4_livg_metrics(B, Bhat, K, objectiveTargetPattern, thetaGridDeg, scanAnglesDeg, angleConvention, opts);
+            score = metrics.Objective;
+        end
     end
 end
 

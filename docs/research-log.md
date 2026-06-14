@@ -1,5 +1,39 @@
 # Research Log
 
+### 2026-06-14: Fig.4 objective variant diagnostic
+
+- Result version: `results/20260614-1019/`
+- Base commit: `b48c3a7`
+- Final commit: pending
+- What changed:
+  - Added `fig4_livg_variant_metrics.m` to evaluate plausible Eq. (6)-style objective variants:
+    normalized versus raw array patterns, linear versus dB amplitude error, global versus 5-degree main-lobe window, and hard versus penalty K constraints.
+  - Added a custom `ScoreFunction` hook to `fig4_pso_select_livg.m` so PSO can optimize each objective variant directly.
+  - Added `run_fig4_objective_variant_diagnostic.m` to run PSO and random-candidate comparisons for seven objective variants.
+- Why:
+  - The previous objective landscape diagnostic showed that the current normalized Eq. (6)-style objective was too flat. This run tests whether common interpretation changes make PSO separate from equal-spacing LIVG.
+- Validation:
+  - MATLAB TDD check first failed because `fig4_livg_variant_metrics` did not exist.
+  - Full MATLAB tests passed after implementation: `test_fig3_core.m`, `test_fig4_livg.m`, and `test_composite_figures.m`.
+- Important output files:
+  - `results/20260614-1019/images/fig4_objective_variant_diagnostic.png`
+  - `results/20260614-1019/tables/fig4_objective_variant_summary.csv`
+  - `results/20260614-1019/tables/fig4_objective_variant_random_samples.csv`
+  - `results/20260614-1019/data/fig4_objective_variant_diagnostic.mat`
+  - `results/20260614-1019/logs/fig4_objective_variant_diagnostic.log`
+- Observed result:
+  - Across all seven variants, PSO did not materially improve over equal-spacing LIVG.
+  - `column-linear-penalty`: equal `0.2359375`, PSO `0.2359375`.
+  - `column-linear-hard`: equal `0.2359375`, PSO `0.2359375`.
+  - `raw-linear-hard`: equal `0.773986523455046`, PSO `0.773986523455038`.
+  - `raw-db-hard`: equal `0.555988170611923`, PSO `0.555988170611918`.
+  - Raw/non-normalized variants sometimes selected different LIVG indices, but the improvement stayed at floating-point noise level.
+  - No PDF files were produced in `results/20260614-1019/`.
+- Remaining risk:
+  - These variants still may not match the original authors' hidden objective, label-generation procedure, finite-precision coefficient handling, or LIVG construction.
+  - Before Transformer label generation, the next useful step is to add stronger feasibility and conditioning constraints, not just train from the current PSO outputs.
+- Result type: diagnostic/proof-of-trend run, not a final benchmark.
+
 ### 2026-06-12: Fig.4 objective landscape diagnostic
 
 - Result version: `results/20260612-1436/`

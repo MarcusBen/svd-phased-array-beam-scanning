@@ -1,0 +1,9 @@
+[column-linear-penalty] equal 0.235937, PSO 0.235937, improvement 0, PSO idx [1 43 86 128]
+[column-linear-hard] equal 0.235937, PSO 0.235937, improvement 0, PSO idx [1 43 86 128]
+[raw-linear-hard] equal 0.773987, PSO 0.773987, improvement 7.77156e-15, PSO idx [10 35 80 119]
+[column-db-hard] equal 0.235937, PSO 0.235937, improvement 0, PSO idx [1 43 86 128]
+[raw-db-hard] equal 0.555988, PSO 0.555988, improvement 4.55191e-15, PSO idx [11 36 91 121]
+[column-linear-window5-hard] equal 0.235937, PSO 0.235937, improvement 0, PSO idx [1 43 86 128]
+[raw-db-window5-hard] equal 0.555988, PSO 0.555988, improvement 1.25455e-14, PSO idx [40 69 71 112]
+Fig.4 objective variant diagnostic complete.
+Best finite PSO objective variant: column-linear-penalty
