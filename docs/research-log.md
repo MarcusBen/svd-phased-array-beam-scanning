@@ -1,5 +1,42 @@
 # Research Log
 
+### 2026-06-14: core reproduction trend diagnostics
+
+- Result version: `results/20260614-1314/`
+- Base commit: `800ce0b`
+- Final commit: pending
+- What changed:
+  - Added `fig_reproduction_trend_diagnostics.m` and `run_reproduction_trend_diagnostics.m`.
+  - Added `matlab/tests/test_reproduction_trend_diagnostics.m`.
+  - Added a `trend-diagnostics` stage to `scripts/run_smoke_pipeline.py`.
+  - The expanded pipeline now writes `reproduction_svd_rank_trend.csv`, `reproduction_livg_pso_trend.csv`, and `reproduction_trend_diagnostics.png`.
+- Why:
+  - The project goal requires result trends to be explicit: SVD rank should improve reconstruction, PSO/LIVG should improve over simple equal spacing, and Transformer limitations should be explainable. Prior outputs showed figures and tables, but not a compact trend diagnostic.
+- Validation:
+  - MATLAB TDD check first failed because `fig_reproduction_trend_diagnostics` did not exist.
+  - Python pipeline test passed.
+  - Python tests passed: `8` tests.
+  - MATLAB tests passed: `test_fig3_core.m`, `test_fig4_livg.m`, `test_composite_figures.m`, and `test_reproduction_trend_diagnostics.m`.
+  - PNG QA confirmed five generated images are nonblank, and the result folder contains no PDF files.
+  - Visual QA opened `reproduction_trend_diagnostics.png`.
+- Important output files:
+  - `results/20260614-1314/images/reproduction_trend_diagnostics.png`
+  - `results/20260614-1314/tables/reproduction_svd_rank_trend.csv`
+  - `results/20260614-1314/tables/reproduction_livg_pso_trend.csv`
+  - `results/20260614-1314/data/reproduction_trend_diagnostics.mat`
+  - `results/20260614-1314/logs/06_trend_diagnostics.log`
+- Observed result:
+  - SVD energy captured increased from `0.418647` at rank 2 to approximately `1.0` by rank 16/32.
+  - SVD relative matrix error decreased from `0.762465` at rank 2 to `2.065e-05` at rank 16 and numerical zero at rank 32.
+  - Surrogate PSO labels were feasible for all ranks `2:8`, with `3 / 3` feasible seeds at each rank.
+  - Surrogate PSO reduced max `|K|` and `cond(C)` versus equal spacing for all ranks in the generated label table.
+  - Transformer smoke training loss decreased from `0.715895` to `0.403456`, but predictions still had `0 / 21` exact matches and mean overlap `0.017857`.
+- Remaining risk:
+  - SVD and surrogate PSO trends are now supported by diagnostics, but the Transformer learning trend is still not reproduced.
+  - PSO/LIVG evidence remains tied to the documented surrogate objective, not confirmed original-author objective code.
+  - The trend figure is diagnostic-quality and may need final layout polish before report submission.
+- Result type: trend-diagnostic smoke run, not a final benchmark.
+
 ### 2026-06-14: versioned Fig.3/Fig.4 composites in the smoke pipeline
 
 - Result version: `results/20260614-1304/`

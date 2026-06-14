@@ -135,9 +135,19 @@ def build_pipeline_plan(
             log_path=logs_dir / "05_transformer_evaluate.log",
             env={"RESULT_DIR": str(result_dir), "PREDICTION_CSV": str(prediction_csv)},
         ),
+        PipelineStep(
+            name="trend-diagnostics",
+            command=[
+                str(matlab_bin),
+                "-batch",
+                f"{matlab_prefix} run('{root / 'matlab' / 'run_reproduction_trend_diagnostics.m'}')",
+            ],
+            log_path=logs_dir / "06_trend_diagnostics.log",
+            env={"RESULT_DIR": str(result_dir)},
+        ),
     ]
     assumptions = {
-        "scope": "Fig.3/Fig.4/Transformer smoke pipeline, not final benchmark",
+        "scope": "Fig.3/Fig.4/Transformer smoke pipeline with trend diagnostics, not final benchmark",
         "physical_model": "ULA steering weights, truncated SVD, LIVG reconstruction and feasibility use project MATLAB/Python implementations.",
         "paper_known_parameters": {
             "fig3": {
