@@ -23,7 +23,7 @@ from drcao_transformer.array_data import (
     logits_to_topk_indices,
     svd_reconstruct_weights,
 )
-from drcao_transformer.model import build_model, require_torch
+from drcao_transformer.model import build_model, require_torch, _get_device
 
 
 def parse_args() -> argparse.Namespace:
@@ -51,7 +51,7 @@ def main() -> int:
     if not rows:
         raise ValueError("No rows were loaded for prediction.")
 
-    device = torch.device("mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else "cpu")
+    device = torch.device(_get_device())
     model = build_model().to(device)
     state = torch.load(args.model_path, map_location=device)
     model.load_state_dict(state)

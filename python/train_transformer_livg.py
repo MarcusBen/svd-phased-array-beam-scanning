@@ -25,7 +25,7 @@ from drcao_transformer.array_data import (
     iter_paper_cases,
     load_surrogate_label_csv,
 )
-from drcao_transformer.model import build_model, require_torch
+from drcao_transformer.model import build_model, require_torch, _get_device
 
 
 def parse_args() -> argparse.Namespace:
@@ -120,7 +120,7 @@ def main() -> int:
     x = torch.tensor(np.stack(features), dtype=torch.float32)
     y = torch.tensor(target_array, dtype=torch.float32)
 
-    device = torch.device("mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else "cpu")
+    device = torch.device(_get_device())
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     model = build_model().to(device)
