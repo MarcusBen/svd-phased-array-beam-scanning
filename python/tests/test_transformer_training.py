@@ -64,5 +64,21 @@ class TransformerTrainingTests(unittest.TestCase):
         self.assertEqual(train.filter_label_rows_by_rank(rows, rank_filter=None), rows)
 
 
+    def test_validation_split_respects_fraction(self):
+        train = load_train_module()
+        features = np.random.randn(10, 128, 32).astype(np.float32)
+        targets = np.random.randint(0, 2, (10, 128)).astype(np.float32)
+
+        result = train.split_train_val(features, targets, validation_split=0.3)
+        self.assertEqual(result["train_features"].shape[0], 7)
+        self.assertEqual(result["val_features"].shape[0], 3)
+        self.assertEqual(result["train_targets"].shape[0], 7)
+        self.assertEqual(result["val_targets"].shape[0], 3)
+
+        result_none = train.split_train_val(features, targets, validation_split=0.0)
+        self.assertEqual(result_none["train_features"].shape[0], 10)
+        self.assertIsNone(result_none["val_features"])
+
+
 if __name__ == "__main__":
     unittest.main()

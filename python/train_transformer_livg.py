@@ -39,6 +39,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--label-smoothing-sigma", type=float, default=0.0)
     parser.add_argument("--rank-filter", type=int)
+    parser.add_argument("--validation-split", type=float, default=0.0)
     return parser.parse_args()
 
 
@@ -87,6 +88,36 @@ def filter_label_rows_by_rank(rows, rank_filter: int | None):
     return [row for row in rows if row.case.rank == rank_filter]
 
 
+def split_train_val(
+    features: np.ndarray,
+    targets: np.ndarray,
+    validation_split: float = 0.0,
+    seed: int = 7,
+) -> dict:
+    """Split features and targets into train and optional validation sets."""
+    if validation_split <= 0:
+        return {
+            "train_features": features,
+            "train_targets": targets,
+            "val_features": None,
+            "val_targets": None,
+        }
+    if not 0 < validation_split < 1:
+        raise ValueError("validation_split must be in (0, 1)")
+    n = features.shape[0]
+    n_val = max(1, int(n * validation_split))
+    rng = np.random.RandomState(seed)
+    indices = rng.permutation(n)
+    val_idx = indices[:n_val]
+    train_idx = indices[n_val:]
+    return {
+        "train_features": features[train_idx],
+        "train_targets": targets[train_idx],
+        "val_features": features[val_idx],
+        "val_targets": targets[val_idx],
+    }
+
+
 def main() -> int:
     args = parse_args()
     try:
@@ -116,18 +147,27 @@ def main() -> int:
         raise ValueError("No training cases were loaded.")
 
     hard_target_array = np.stack(targets)
-    target_array = make_soft_targets(hard_target_array, args.label_smoothing_sigma)
-    x = torch.tensor(np.stack(features), dtype=torch.float32)
-    y = torch.tensor(target_array, dtype=torch.float32)
+    feature_array = np.stack(features)
+    split = split_train_val(feature_array, hard_target_array, args.validation_split, args.seed)
+
+    train_features = split["train_features"]
+    train_targets = make_soft_targets(split["train_targets"], args.label_smoothing_sigma)
+    has_val = split["val_features"] is not None
 
     device = torch.device(_get_device())
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     model = build_model().to(device)
-    x = x.to(device)
-    y = y.to(device)
+    x = torch.tensor(train_features, dtype=torch.float32).to(device)
+    y = torch.tensor(train_targets, dtype=torch.float32).to(device)
+    if has_val:
+        x_val = torch.tensor(split["val_features"], dtype=torch.float32).to(device)
+        y_val = torch.tensor(
+            make_soft_targets(split["val_targets"], args.label_smoothing_sigma),
+            dtype=torch.float32,
+        ).to(device)
 
-    positive_weight = compute_positive_weight(hard_target_array, args.positive_weight)
+    positive_weight = compute_positive_weight(split["train_targets"], args.positive_weight)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-3)
     pos_weight_tensor = torch.tensor(positive_weight, dtype=torch.float32, device=device)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight_tensor)
@@ -139,18 +179,27 @@ def main() -> int:
         loss = loss_fn(logits, y)
         loss.backward()
         optimizer.step()
-        history.append(
-            {
-                "epoch": epoch,
-                "loss": float(loss.detach().cpu()),
-                "positive_weight": positive_weight,
-                "learning_rate": args.learning_rate,
-                "seed": args.seed,
-                "label_smoothing_sigma": args.label_smoothing_sigma,
-                "rank_filter": args.rank_filter,
-            }
-        )
-        print(f"epoch={epoch} loss={history[-1]['loss']:.6f}")
+
+        entry = {
+            "epoch": epoch,
+            "train_loss": float(loss.detach().cpu()),
+            "positive_weight": positive_weight,
+            "learning_rate": args.learning_rate,
+            "seed": args.seed,
+            "label_smoothing_sigma": args.label_smoothing_sigma,
+            "rank_filter": args.rank_filter,
+            "validation_split": args.validation_split,
+        }
+        if has_val:
+            model.eval()
+            with torch.no_grad():
+                val_logits = model(x_val)
+                val_loss = float(loss_fn(val_logits, y_val).cpu())
+            entry["val_loss"] = val_loss
+            model.train()
+        history.append(entry)
+        val_str = f" val_loss={val_loss:.6f}" if has_val else ""
+        print(f"epoch={epoch} train_loss={entry['train_loss']:.6f}{val_str}")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), args.output_dir / "livg_transformer_smoke.pt")
