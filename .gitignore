@@ -3,3 +3,24 @@ results/**/*.fig
 results/**/*.mat
 results/figures/*.png
 results/figures/*.pdf
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# MATLAB
+*.m~*
+*.asv
+.metadata/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db

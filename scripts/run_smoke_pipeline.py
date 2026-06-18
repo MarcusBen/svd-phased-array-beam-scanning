@@ -13,13 +13,38 @@ import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from typing import Mapping
 
 
-DEFAULT_MATLAB = Path("/Applications/MATLAB_R2026a.app/bin/matlab")
-DEFAULT_PYTHON = Path("/Users/bbb/.local/bin/python3")
+def _discover_matlab() -> Path | None:
+    """Find MATLAB binary on the current platform."""
+    candidates = [
+        "matlab",
+        "/Applications/MATLAB_R2026a.app/bin/matlab",
+        "/usr/local/bin/matlab",
+        "C:\\Program Files\\MATLAB\\R2026a\\bin\\matlab.exe",
+    ]
+    for candidate in candidates:
+        if "/" in candidate or "\\" in candidate:
+            if Path(candidate).is_file():
+                return Path(candidate)
+        else:
+            found = shutil.which(candidate)
+            if found:
+                return Path(found)
+    return None
+
+
+def _discover_python() -> Path:
+    """Return the current Python interpreter path."""
+    return Path(sys.executable)
+
+
+DEFAULT_MATLAB = _discover_matlab()
+DEFAULT_PYTHON = _discover_python()
 
 
 @dataclass(frozen=True)
@@ -153,6 +178,14 @@ def build_pipeline_plan(
     matlab_bin: Path = DEFAULT_MATLAB,
     python_bin: Path = DEFAULT_PYTHON,
 ) -> PipelinePlan:
+    if matlab_bin is None:
+        raise FileNotFoundError(
+            "MATLAB binary not found. Install MATLAB or pass --matlab-bin explicitly."
+        )
+    if python_bin is None:
+        raise FileNotFoundError(
+            "Python binary not found. Pass --python-bin explicitly."
+        )
     root = root.resolve()
     result_dir = result_dir.resolve()
     tables_dir = result_dir / "tables"
