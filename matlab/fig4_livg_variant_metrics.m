@@ -113,7 +113,7 @@ end
 function pattern = localArrayPattern(W, thetaGridDeg, angleConvention, normalization)
 N = size(W, 1);
 elementIndex = 0:N-1;
-steering = exp(-1j .* pi .* angleProjection(thetaGridDeg(:), angleConvention) .* elementIndex);
+steering = exp(-1j .* pi .* angle_projection(thetaGridDeg(:), angleConvention) .* elementIndex);
 pattern = abs(steering * W);
 
 switch lower(string(normalization))
@@ -174,16 +174,4 @@ if isfinite(opts.MainLobeWindowDeg)
 end
 name = sprintf("%s_%s_%s_%s", string(opts.PatternNormalization), ...
     string(opts.AmplitudeScale), windowText, string(opts.KConstraintMode));
-end
-
-function projected = angleProjection(angleDeg, angleConvention)
-switch lower(string(angleConvention))
-    case "cos"
-        projected = cosd(angleDeg);
-    case "sin"
-        projected = sind(angleDeg);
-    otherwise
-        error('fig4_livg_variant_metrics:unknownAngleConvention', ...
-            'angleConvention must be ''cos'' or ''sin''.');
-end
 end

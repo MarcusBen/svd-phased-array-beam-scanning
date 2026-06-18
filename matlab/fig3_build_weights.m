@@ -7,19 +7,7 @@ if nargin < 3
 end
 
 elementIndex = (0:N-1).';
-phaseRad = pi .* elementIndex .* angleProjection(scanAnglesDeg, angleConvention);
+phaseRad = pi .* elementIndex .* angle_projection(scanAnglesDeg, angleConvention);
 W = exp(1j .* phaseRad);
 phaseDeg = rad2deg(angle(W));
-end
-
-function projected = angleProjection(angleDeg, angleConvention)
-switch lower(string(angleConvention))
-    case "cos"
-        projected = cosd(angleDeg);
-    case "sin"
-        projected = sind(angleDeg);
-    otherwise
-        error('fig3_build_weights:unknownAngleConvention', ...
-            'angleConvention must be ''cos'' or ''sin''.');
-end
 end
