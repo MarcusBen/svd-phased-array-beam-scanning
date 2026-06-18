@@ -1,8 +1,0 @@
-[fullrank-k20] equal score 0.235937, PSO score 0.235937, feasible random 449/700, PSO idx [1 43 86 128]
-[fullrank-k20-cond50] equal score 0.235937, PSO score 0.235937, feasible random 477/700, PSO idx [1 43 86 128]
-[fullrank-k20-cond10] equal score 0.235937, PSO score 0.235937, feasible random 283/700, PSO idx [1 43 86 128]
-[fullrank-k10-cond50] equal score 0.235937, PSO score 0.235937, feasible random 399/700, PSO idx [1 43 86 128]
-[fullrank-k5-cond50] equal score 0.235937, PSO score 0.235937, feasible random 280/700, PSO idx [1 43 86 128]
-[fullrank-k20-cond50-regK] equal score 0.244876, PSO score 0.241961, feasible random 474/700, PSO idx [16 46 77 110]
-[fullrank-k20-cond50-regKCond] equal score 0.256692, PSO score 0.248169, feasible random 493/700, PSO idx [14 45 76 109]
-Fig.4 LIVG constraint diagnostic complete.

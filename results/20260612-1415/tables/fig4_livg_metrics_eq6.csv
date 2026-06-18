@@ -1,3 +1,0 @@
-Objective,PaperObjective,ConstraintPenalty,KConstraintMax,KConstraintSatisfied,MatrixError,FarfieldError,MeanMainLobeAmpError,MeanPointingErrorDeg,MaxPointingErrorDeg,MaxAbsK,MedianAbsK,Method
-0.2359375,0.2359375,0,20,1,5.06138641243822e-16,0.271940282076318,0,0.471875,2.6,1.79843321441975,0.515912563225215,Equal spacing
-0.2359375,0.2359375,0,20,1,5.06138641243822e-16,0.271940282076318,0,0.471875,2.6,1.79843321441975,0.515912563225215,PSO

@@ -1,5 +1,85 @@
 # Research Log
 
+### 2026-06-18: K-regularized beam search for constrained decoding
+
+- Result version: `results/20260618-benchmark/`
+- What changed:
+  - Added `--k-regularization-weight` and `--condition-regularization-weight` to `predict_transformer_livg.py`.
+  - Beam search scoring now uses PSO-style joint score: `sum(logits) - λ_K×log10(max|K|+1) - λ_cond×log10(cond(C)+1)`.
+  - Expanded search to candidate_pool=128, beam_width=4096 for wider exploration.
+- Why:
+  - Previous constrained decoding only enforced hard feasibility (max|K| < 20), not K-minimization. PSO achieves max|K| ≈ 1.0; Transformer was at 537-26472. This tests whether inference-time K regularization can close that gap.
+- Validation:
+  - 26 Python tests pass.
+  - MATLAB evaluation completed for Equal/PSO/Transformer/TransformerConstrained methods.
+- Observed result:
+  - **Rank 3 breakthrough**: Feasibility 65/75 → 75/75 (100%), MaxAbsK 537 → 5.63 (95×), Cond(C) 791 → 11.38 (69×).
+  - **Rank 2**: MaxAbsK 7.35 → 6.47, Cond(C) 11.42 → 10.43.
+  - **Rank 4**: No significant improvement; model-level K-unawareness limits inference-time fixes.
+- Result type: method-level diagnostic.
+
+### 2026-06-18: rank-conditioned unified Transformer
+
+- Result version: `results/20260618-rank-conditioned/`
+- What changed:
+  - Added rank embedding token (nn.Embedding) prepended to 128-scan-step sequence in `model.py`.
+  - Positional encoding extended from 128 to 129 positions.
+  - `condition_on_rank` flag with full backward compatibility.
+  - Training script collects ranks, splits with features, passes to model forward.
+  - Prediction script handles new checkpoint format with metadata.
+  - Pipeline script passes `--condition-on-rank` / `--max-rank` through.
+  - 26 tests pass (5 new rank-conditioning tests).
+- Why:
+  - Per-rank models had only 57 train samples each, causing U-shaped val loss curves. Combining all ranks into one model triples effective data (225 samples) and enables shared feature learning.
+- Validation:
+  - 26/26 Python tests pass.
+  - 300-epoch training completed on 375-label dataset (225 feasible for ranks 2-4).
+- Observed result:
+  - Min val loss: 0.175 (vs per-rank best 0.392) — 2.2× improvement.
+  - Val loss monotonically decreasing (no U-shape), -86.5% from epoch 1 to 300.
+  - Best epoch: 297 (vs per-rank ~50) — model continues learning from larger dataset.
+  - One model handles all ranks (vs 3 separate models).
+- Result type: major architectural improvement.
+
+### 2026-06-18: expanded surrogate label dataset (375 labels)
+
+- Result version: `results/20260618-expanded-labels/`
+- What changed:
+  - Running MATLAB label generation with expanded grid: N={8,10,12,14,16}, MaxScanDeg={15,22.5,30}, Rank={2:6}, Seeds={11,17,23,29,31}.
+  - Produced 375 labels (310 feasible, 65 infeasible across ranks 5-6).
+  - Rank 3: 24 unique PSO labels (up from ~3 in 36-label dataset).
+- Why:
+  - Data sufficiency diagnostic confirmed 36 labels insufficient (rank 3 catastrophic overfitting). Needed ~10× data scale.
+- Validation:
+  - MATLAB generation completed (2.9 hours, ~1 case/min average, some rank-5/6 cases took 30-50 min).
+  - Diagnostic training on expanded dataset per rank confirmed overfitting eliminated for ranks 2,4; rank 3 overfitting dramatically reduced (val loss 4.62→1.27).
+- Result type: data engineering.
+
+### 2026-06-18: data sufficiency diagnostic (36-label baseline)
+
+- Result version: `results/20260618-1017/`
+- What changed:
+  - Created `scripts/diagnose_data_sufficiency.py` — trains per-rank models with validation split, classifies train/val loss trends.
+  - Ran on 36-label dataset from `results/20260614-1419/`.
+- Observed result:
+  - Rank 2: LEARNING (val decreasing to 0.016).
+  - **Rank 3: SEVERE OVERFITTING** (val loss explodes 0.756 → 4.62 while train → 0.016).
+  - Rank 4: LEARNING (val decreasing to 0.019).
+  - Conclusion: 9 train cases per rank insufficient. 500+ labels recommended.
+- Result type: bottleneck diagnostic.
+
+### 2026-06-18: 7 code-review fixes
+
+- Commits: multiple (see git log)
+- What changed:
+  - Extracted shared `angle_projection.m` from 3 duplicate MATLAB sub-functions.
+  - Promoted LIVGTransformer to module-level class with CUDA>MPS>CPU device detection.
+  - Added `--validation-split` and `split_train_val()` to training script.
+  - Replaced hardcoded macOS paths with auto-discovery in pipeline.
+  - Added Python/MATLAB/IDE/OS patterns to `.gitignore`.
+  - Created end-to-end integration test (`test_integration.py`).
+- Validation: 19 Python tests pass, all MATLAB tests pass.
+
 ### 2026-06-14: per-rank Transformer pipeline for ranks 2-4
 
 - Result version: `results/20260614-1419/`

@@ -36,6 +36,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--constrained-search", choices=["exhaustive", "beam"], default="exhaustive")
     parser.add_argument("--beam-width", type=int, default=64)
     parser.add_argument("--rank-filter", type=int)
+    parser.add_argument("--max-rank", type=int, default=16)
+    parser.add_argument("--condition-on-rank", action="store_true", default=True)
+    parser.add_argument("--no-condition-on-rank", action="store_false", dest="condition_on_rank")
+    parser.add_argument("--k-regularization-weight", type=float, default=0.02,
+                        help="Weight for log10(max|K|+1) penalty in beam scoring (0=off)")
+    parser.add_argument("--condition-regularization-weight", type=float, default=0.02,
+                        help="Weight for log10(cond(C)+1) penalty in beam scoring (0=off)")
     return parser.parse_args()
 
 
@@ -52,19 +59,55 @@ def main() -> int:
         raise ValueError("No rows were loaded for prediction.")
 
     device = torch.device(_get_device())
-    model = build_model().to(device)
-    state = torch.load(args.model_path, map_location=device)
-    model.load_state_dict(state)
+    checkpoint = torch.load(args.model_path, map_location=device, weights_only=True)
+    if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
+        state = checkpoint["model_state_dict"]
+        if not args.condition_on_rank and checkpoint.get("condition_on_rank"):
+            args.condition_on_rank = checkpoint["condition_on_rank"]
+    else:
+        state = checkpoint
+        args.condition_on_rank = False
+    model = build_model(
+        max_rank=args.max_rank,
+        condition_on_rank=args.condition_on_rank,
+    ).to(device)
+    model.load_state_dict(state, strict=True)
     model.eval()
 
     output_rows = []
     with torch.no_grad():
         for row in rows:
             features = torch.tensor(build_weight_features(row.case)[None, :, :], dtype=torch.float32, device=device)
-            logits = model(features).detach().cpu().numpy()[0]
+            if args.condition_on_rank:
+                rank_t = torch.tensor([row.case.rank], dtype=torch.long, device=device)
+                logits = model(features, rank=rank_t).detach().cpu().numpy()[0]
+            else:
+                logits = model(features).detach().cpu().numpy()[0]
             predicted = logits_to_topk_indices(logits, row.case.rank)
             reconstructed = svd_reconstruct_weights(build_weight_matrix(row.case), row.case.rank)
             max_condition = row.metadata.get("max_condition_number_c") or (200.0 if row.case.rank >= 8 else 50.0)
+            # Build PSO-style regularized scoring function for beam search.
+            # Matches the surrogate objective used by MATLAB PSO label generation.
+            k_reg = args.k_regularization_weight
+            cond_reg = args.condition_regularization_weight
+            if k_reg > 0 or cond_reg > 0:
+                _logits = logits
+                _reconstructed = reconstructed
+
+                def make_score_fn(candidate):
+                    c = _reconstructed[:, candidate]
+                    k_mat = np.linalg.pinv(c) @ _reconstructed
+                    max_k = float(np.max(np.abs(k_mat)))
+                    sv = np.linalg.svd(c, compute_uv=False)
+                    cond_c = float(
+                        np.inf if sv[-1] <= 0 else sv[0] / sv[-1]
+                    )
+                    penalty = k_reg * np.log10(max_k + 1.0) + cond_reg * np.log10(cond_c + 1.0)
+                    return float(np.sum(_logits[candidate])) - penalty
+
+            else:
+                make_score_fn = None
+
             constrained = constrained_topk_indices(
                 logits,
                 row.case.rank,
@@ -76,6 +119,7 @@ def main() -> int:
                     candidate,
                     max_condition_number_c=threshold,
                 )["feasible"],
+                score_fn=make_score_fn,
             )
             output_rows.append(
                 {

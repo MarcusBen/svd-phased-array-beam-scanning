@@ -1,4 +1,0 @@
-rank=2: mean improvement Inf, PSO indices [59 94]; [59 94]; [59 94]
-rank=4: mean improvement 0.00858058, PSO indices [15 46 77 110]; [15 46 77 110]; [17 48 79 112]
-rank=8: mean improvement NaN, PSO indices [1 19 37 55 74 92 110 128]; [1 19 37 55 74 92 110 128]; [1 19 37 55 74 92 110 128]
-Fig.4 surrogate label smoke run complete.

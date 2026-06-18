@@ -1,9 +1,0 @@
-    RankKeep             Method             MeanFiniteScore    FeasibleCount    CaseCount    MeanMaxAbsK    MeanConditionNumberC
-    ________    ________________________    _______________    _____________    _________    ___________    ____________________
-
-       4        "Equal"                        0.075412             12             12          1.1528              9.6105       
-       4        "PSO"                          0.073476             12             12          1.0097              8.1419       
-       4        "Transformer"                   0.09233             10             12          6.4125              31.448       
-       4        "TransformerConstrained"       0.081105             12             12          4.0979              14.214       
-
-Fig.4 Transformer prediction evaluation complete.

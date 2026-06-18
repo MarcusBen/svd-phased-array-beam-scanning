@@ -1,4 +1,0 @@
-$ /Applications/MATLAB_R2026a.app/bin/matlab -batch addpath(genpath('/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/matlab')); run('/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/matlab/run_fig4_surrogate_label_dataset.m')
-
-N=8 maxScan=15 rank=2 threshold=50 feasible=1/1 unique=1
-Fig.4 surrogate label dataset generation complete.

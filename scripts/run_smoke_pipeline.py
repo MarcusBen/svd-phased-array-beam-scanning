@@ -94,6 +94,8 @@ def build_train_command(
     seed: int,
     label_smoothing_sigma: float,
     rank_filter: int | None,
+    condition_on_rank: bool = True,
+    max_rank: int = 16,
 ) -> list[str]:
     command = [
         str(python_bin),
@@ -117,6 +119,10 @@ def build_train_command(
     ]
     if rank_filter is not None:
         command.extend(["--rank-filter", str(rank_filter)])
+    if not condition_on_rank:
+        command.append("--no-condition-on-rank")
+    if condition_on_rank:
+        command.extend(["--max-rank", str(max_rank)])
     return command
 
 
@@ -131,6 +137,8 @@ def build_predict_command(
     candidate_pool: int,
     beam_width: int,
     rank_filter: int | None,
+    condition_on_rank: bool = True,
+    max_rank: int = 16,
 ) -> list[str]:
     command = [
         str(python_bin),
@@ -152,6 +160,10 @@ def build_predict_command(
     ]
     if rank_filter is not None:
         command.extend(["--rank-filter", str(rank_filter)])
+    if not condition_on_rank:
+        command.append("--no-condition-on-rank")
+    if condition_on_rank:
+        command.extend(["--max-rank", str(max_rank)])
     return command
 
 
@@ -169,6 +181,8 @@ def build_pipeline_plan(
     label_smoothing_sigma: float = 0.0,
     rank_filter: int | None = None,
     per_rank_transformer: str | None = None,
+    condition_on_rank: bool = True,
+    max_rank: int = 16,
     label_n_values: str = "16",
     label_rank_values: str = "2:8",
     label_max_scan_deg_values: str = "30",
@@ -253,6 +267,8 @@ def build_pipeline_plan(
                             seed=seed,
                             label_smoothing_sigma=label_smoothing_sigma,
                             rank_filter=rank,
+                            condition_on_rank=False,
+                            max_rank=max_rank,
                         ),
                         log_path=logs_dir / f"03_transformer_train_rank_{rank}.log",
                         env={"PYTHONPATH": str(root / "python")},
@@ -269,6 +285,8 @@ def build_pipeline_plan(
                             candidate_pool=candidate_pool,
                             beam_width=beam_width,
                             rank_filter=rank,
+                            condition_on_rank=False,
+                            max_rank=max_rank,
                         ),
                         log_path=logs_dir / f"04_transformer_predict_rank_{rank}.log",
                         env={"PYTHONPATH": str(root / "python")},
@@ -306,6 +324,8 @@ def build_pipeline_plan(
                         seed=seed,
                         label_smoothing_sigma=label_smoothing_sigma,
                         rank_filter=rank_filter,
+                        condition_on_rank=condition_on_rank,
+                        max_rank=max_rank,
                     ),
                     log_path=logs_dir / "03_transformer_train.log",
                     env={"PYTHONPATH": str(root / "python")},
@@ -322,6 +342,8 @@ def build_pipeline_plan(
                         candidate_pool=candidate_pool,
                         beam_width=beam_width,
                         rank_filter=rank_filter,
+                        condition_on_rank=condition_on_rank,
+                        max_rank=max_rank,
                     ),
                     log_path=logs_dir / "04_transformer_predict.log",
                     env={"PYTHONPATH": str(root / "python")},
@@ -470,6 +492,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--label-seeds", default="11,17,23")
     parser.add_argument("--label-swarm-size", type=int, default=20)
     parser.add_argument("--label-iterations", type=int, default=200)
+    parser.add_argument("--max-rank", type=int, default=16)
+    parser.add_argument("--condition-on-rank", action="store_true", default=True)
+    parser.add_argument("--no-condition-on-rank", action="store_false", dest="condition_on_rank")
     parser.add_argument("--matlab-bin", type=Path, default=DEFAULT_MATLAB)
     parser.add_argument("--python-bin", type=Path, default=DEFAULT_PYTHON)
     parser.add_argument("--dry-run", action="store_true")
@@ -491,6 +516,8 @@ def main() -> int:
         seed=args.seed,
         label_smoothing_sigma=args.label_smoothing_sigma,
         rank_filter=args.rank_filter,
+        condition_on_rank=args.condition_on_rank,
+        max_rank=args.max_rank,
         per_rank_transformer=args.per_rank_transformer,
         label_n_values=args.label_n_values,
         label_rank_values=args.label_rank_values,

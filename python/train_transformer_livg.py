@@ -40,6 +40,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--label-smoothing-sigma", type=float, default=0.0)
     parser.add_argument("--rank-filter", type=int)
     parser.add_argument("--validation-split", type=float, default=0.0)
+    parser.add_argument("--max-rank", type=int, default=16)
+    parser.add_argument("--condition-on-rank", action="store_true", default=True)
+    parser.add_argument("--no-condition-on-rank", action="store_false", dest="condition_on_rank")
     return parser.parse_args()
 
 
@@ -93,15 +96,20 @@ def split_train_val(
     targets: np.ndarray,
     validation_split: float = 0.0,
     seed: int = 7,
+    ranks: np.ndarray | None = None,
 ) -> dict:
-    """Split features and targets into train and optional validation sets."""
+    """Split features, targets, and optional ranks into train/validation sets."""
+    result: dict = {
+        "train_features": features,
+        "train_targets": targets,
+        "val_features": None,
+        "val_targets": None,
+    }
+    if ranks is not None:
+        result["train_ranks"] = ranks
+        result["val_ranks"] = None
     if validation_split <= 0:
-        return {
-            "train_features": features,
-            "train_targets": targets,
-            "val_features": None,
-            "val_targets": None,
-        }
+        return result
     if not 0 < validation_split < 1:
         raise ValueError("validation_split must be in (0, 1)")
     n = features.shape[0]
@@ -110,12 +118,14 @@ def split_train_val(
     indices = rng.permutation(n)
     val_idx = indices[:n_val]
     train_idx = indices[n_val:]
-    return {
-        "train_features": features[train_idx],
-        "train_targets": targets[train_idx],
-        "val_features": features[val_idx],
-        "val_targets": targets[val_idx],
-    }
+    result["train_features"] = features[train_idx]
+    result["train_targets"] = targets[train_idx]
+    result["val_features"] = features[val_idx]
+    result["val_targets"] = targets[val_idx]
+    if ranks is not None:
+        result["train_ranks"] = ranks[train_idx]
+        result["val_ranks"] = ranks[val_idx]
+    return result
 
 
 def main() -> int:
@@ -128,6 +138,7 @@ def main() -> int:
 
     features = []
     targets = []
+    ranks_list = []
     metadata = []
     if args.label_csv:
         label_rows = filter_label_rows_by_rank(load_surrogate_label_csv(args.label_csv), args.rank_filter)
@@ -135,12 +146,14 @@ def main() -> int:
         for row in label_rows:
             features.append(build_weight_features(row.case))
             targets.append(row.target)
+            ranks_list.append(row.case.rank)
             metadata.append({**row.case.__dict__, **row.metadata})
     else:
         cases = list(iter_paper_cases())[: args.max_cases]
         for case in cases:
             features.append(build_weight_features(case))
             targets.append(indices_to_multihot(equal_livg_indices(case.scan_steps, case.rank), case.scan_steps))
+            ranks_list.append(case.rank)
             metadata.append(case.__dict__)
 
     if not features:
@@ -148,7 +161,11 @@ def main() -> int:
 
     hard_target_array = np.stack(targets)
     feature_array = np.stack(features)
-    split = split_train_val(feature_array, hard_target_array, args.validation_split, args.seed)
+    ranks_array = np.array(ranks_list, dtype=np.int64)
+    split = split_train_val(
+        feature_array, hard_target_array, args.validation_split, args.seed,
+        ranks=ranks_array,
+    )
 
     train_features = split["train_features"]
     train_targets = make_soft_targets(split["train_targets"], args.label_smoothing_sigma)
@@ -157,15 +174,20 @@ def main() -> int:
     device = torch.device(_get_device())
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    model = build_model().to(device)
+    model = build_model(
+        max_rank=args.max_rank,
+        condition_on_rank=args.condition_on_rank,
+    ).to(device)
     x = torch.tensor(train_features, dtype=torch.float32).to(device)
     y = torch.tensor(train_targets, dtype=torch.float32).to(device)
+    ranks_train_t = torch.tensor(split["train_ranks"], dtype=torch.long).to(device)
     if has_val:
         x_val = torch.tensor(split["val_features"], dtype=torch.float32).to(device)
         y_val = torch.tensor(
             make_soft_targets(split["val_targets"], args.label_smoothing_sigma),
             dtype=torch.float32,
         ).to(device)
+        ranks_val_t = torch.tensor(split["val_ranks"], dtype=torch.long).to(device)
 
     positive_weight = compute_positive_weight(split["train_targets"], args.positive_weight)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate, weight_decay=1e-3)
@@ -175,7 +197,7 @@ def main() -> int:
     model.train()
     for epoch in range(1, args.epochs + 1):
         optimizer.zero_grad(set_to_none=True)
-        logits = model(x)
+        logits = model(x, rank=ranks_train_t)
         loss = loss_fn(logits, y)
         loss.backward()
         optimizer.step()
@@ -190,10 +212,12 @@ def main() -> int:
             "rank_filter": args.rank_filter,
             "validation_split": args.validation_split,
         }
+        if args.condition_on_rank:
+            entry["max_rank"] = args.max_rank
         if has_val:
             model.eval()
             with torch.no_grad():
-                val_logits = model(x_val)
+                val_logits = model(x_val, rank=ranks_val_t)
                 val_loss = float(loss_fn(val_logits, y_val).cpu())
             entry["val_loss"] = val_loss
             model.train()
@@ -202,7 +226,14 @@ def main() -> int:
         print(f"epoch={epoch} train_loss={entry['train_loss']:.6f}{val_str}")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    torch.save(model.state_dict(), args.output_dir / "livg_transformer_smoke.pt")
+    torch.save(
+        {
+            "model_state_dict": model.state_dict(),
+            "condition_on_rank": args.condition_on_rank,
+            "max_rank": args.max_rank,
+        },
+        args.output_dir / "livg_transformer_smoke.pt",
+    )
     (args.output_dir / "training_history.json").write_text(json.dumps(history, indent=2), encoding="utf-8")
     (args.output_dir / "dataset_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     return 0

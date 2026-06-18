@@ -1,2 +1,0 @@
-N,M,RankKeep,MaxConditionNumberC,MaxScanDeg,AngleConvention,Seed,PsoIndices,TransformerIndices,TransformerConstrainedIndices,ExactMatch,ConstrainedExactMatch,OverlapCount,ConstrainedOverlapCount
-8,128,2,50.0,15.0,sin,11,[1 128],[1 2],[1 6],0,0,1,1

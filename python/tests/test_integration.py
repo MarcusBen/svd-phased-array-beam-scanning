@@ -72,13 +72,21 @@ class IntegrationTests(unittest.TestCase):
             features = np.stack([build_weight_features(row.case) for row in rows])
             self.assertEqual(features.shape, (4, 128, 32))
 
-            # 4. Build model and run forward pass
-            model = build_model()
+            # 4. Build model and run forward pass (with rank conditioning)
+            model = build_model(condition_on_rank=True)
             model.eval()
+            rank_t = torch.tensor([row.case.rank for row in rows], dtype=torch.long)
             with torch.no_grad():
                 x = torch.tensor(features, dtype=torch.float32)
-                logits = model(x).cpu().numpy()
+                logits = model(x, rank=rank_t).cpu().numpy()
             self.assertEqual(logits.shape, (4, 128))
+
+            # 4b. Backward compat: model without rank conditioning
+            model_legacy = build_model(condition_on_rank=False)
+            model_legacy.eval()
+            with torch.no_grad():
+                logits_legacy = model_legacy(x).cpu().numpy()
+            self.assertEqual(logits_legacy.shape, (4, 128))
 
             # 5. Get predictions for each case
             predictions = []

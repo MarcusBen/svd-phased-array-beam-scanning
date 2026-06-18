@@ -1,5 +1,0 @@
-cond<50: feasible 0/3, unique labels 1, labels [1 19 37 55 74 92 110 128]
-cond<100: feasible 3/3, unique labels 2, labels [1 10 29 50 74 97 118 128]; [1 10 29 51 74 97 118 128]
-cond<200: feasible 3/3, unique labels 1, labels [1 10 29 51 74 97 118 128]
-cond<500: feasible 3/3, unique labels 1, labels [1 10 29 51 74 97 118 128]
-Fig.4 rank-8 condition threshold scan complete.
