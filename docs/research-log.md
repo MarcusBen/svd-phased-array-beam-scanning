@@ -4,7 +4,7 @@
 
 - Result version: `results/20260619-1146/`
 - Base commit: `c1a402c`
-- Upload commit: pending upload commit.
+- Upload commit: `c3ec873`
 - What changed:
   - Added experiment background and method motivation to the formal Markdown and LaTeX reports.
   - Added a compact method-linkage diagram explaining the flow from scan-angle demand to reconstructed beam scanning.

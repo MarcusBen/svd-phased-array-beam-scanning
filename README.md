@@ -89,8 +89,8 @@ py -m unittest discover -s python/tests -v
 ## Version Trace
 
 - Pending local hash: none for this report-only upload batch.
-- Git code commit hash: pending upload commit.
-- Published branch hash: pending push to `origin/main`.
+- Git code commit hash: `c3ec873`.
+- Published branch hash: pending push to `origin/main`; final branch tip will include hash-finalization metadata.
 - Latest reviewed comments hash: none; `docs/comments.md` contains no hash-reviewed comments for the current version.
 - Review status: current report version has not been independently hash-reviewed yet.
 
