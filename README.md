@@ -19,7 +19,14 @@ scripts/                    辅助脚本
 
 ## 最新结果
 
-最新报告版结果位于 `results/20260619-1146/`。报告已将原先的大合成图拆分为更适合汇报的分组图：
+最新报告版结果位于 `results/20260619-1146/`。报告已增强为适合课程/导师汇报的版本：
+
+- 增加实验背景与方法动机，说明为什么需要 SVD 降维、LIVG、PSO 和 Transformer。
+- PDF 封面单独成页，页边距调整为更紧凑的 A4 汇报版式。
+- 新增原文 Fig.3/Fig.4 与本实验复现图的结构性对比，展示基本复现关系。
+- 删除报告末尾的“主要文件”附录，正文以结论结束。
+
+报告仍保留更适合阅读的分组复现图：
 
 - `fig3_report_phase_matrices.png`
 - `fig3_report_farfield_comparison.png`
@@ -28,6 +35,11 @@ scripts/                    辅助脚本
 - `fig4_report_farfield_reconstruction.png`
 - `fig4_report_pso_livg.png`
 - `fig4_report_transformer_flow.png`
+
+新增原文对比图资产：
+
+- `docs/assets/source-paper-fig3.png`
+- `docs/assets/source-paper-fig4.png`
 
 正式报告文件：
 
@@ -66,11 +78,20 @@ py -m unittest discover -s python/tests -v
 
 ## 验证状态
 
-最近一次报告重排后完成的验证：
+最近一次报告版式增强后完成的验证：
 
 - MATLAB 图像生成成功，日志见 `results/20260619-1146/logs/report_figures_split.log`。
-- XeLaTeX 成功编译 9 页 PDF 报告，编译日志见 `results/20260619-1146/logs/latex_split_compile_*.log`。
-- PDF 渲染预览见 `results/20260619-1146/artifacts/latex-preview/report-split-page-*.png`。
+- XeLaTeX 成功编译 14 页 A4 PDF 报告。
+- PDF 已渲染预览并检查封面、摘要页、原文对比页、结果图页和最后结论页；最终报告没有“附录/主要文件”部分。
+- `pdftotext` 检查确认 PDF 中不再包含“附录”或“主要文件”。
 - MATLAB 测试通过：`test_composite_figures`、`test_fig3_core`、`test_fig4_livg`、`test_reproduction_trend_diagnostics`。
 
-更多历史记录见 `docs/research-log.md`。
+## Version Trace
+
+- Pending local hash: none for this report-only upload batch.
+- Git code commit hash: pending upload commit.
+- Published branch hash: pending push to `origin/main`.
+- Latest reviewed comments hash: none; `docs/comments.md` contains no hash-reviewed comments for the current version.
+- Review status: current report version has not been independently hash-reviewed yet.
+
+更多历史记录见 `docs/research-log.md`；评审记录见 `docs/comments.md`。

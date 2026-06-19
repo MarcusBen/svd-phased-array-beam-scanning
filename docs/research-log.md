@@ -1,5 +1,44 @@
 # Research Log
 
+### 2026-06-19: report background, standalone cover, and source-figure comparison
+
+- Result version: `results/20260619-1146/`
+- Base commit: `c1a402c`
+- Upload commit: pending upload commit.
+- What changed:
+  - Added experiment background and method motivation to the formal Markdown and LaTeX reports.
+  - Added a compact method-linkage diagram explaining the flow from scan-angle demand to reconstructed beam scanning.
+  - Changed the LaTeX PDF report to use a standalone title page.
+  - Reduced report margins from `2.6cm` to `2.1cm`.
+  - Added original-paper Fig.3/Fig.4 comparison assets under `docs/assets/`.
+  - Added a report section comparing source Fig.3/Fig.4 with the reproduced Fig.3/Fig.4 composites.
+  - Removed the final appendix/main-files section from Markdown and PDF reports.
+  - Added Superpowers design and implementation-plan records for the report update.
+- Why:
+  - The report is intended for a course/advisor presentation, so it needs to explain why the method exists before showing the reproduction figures.
+  - Direct source-figure comparison makes the basic Fig.3/Fig.4 reproduction easier to evaluate visually.
+  - The final appendix was not useful for the presentation version.
+- Validation:
+  - XeLaTeX compiled `docs/基于SVD降维的相控阵波束扫描复现实验报告.tex` twice without errors.
+  - The generated PDF is A4 and 14 pages.
+  - Rendered PDF preview pages and visually checked the standalone cover, abstract/background page, source-comparison pages, result-figure pages, and final page.
+  - `pdftotext` confirmed the final PDF no longer contains `附录` or `主要文件`.
+  - No MATLAB, Python, or script code changed in this report-only update.
+- Important output files:
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.md`
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.tex`
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.pdf`
+  - `docs/assets/source-paper-fig3.png`
+  - `docs/assets/source-paper-fig4.png`
+  - `docs/superpowers/specs/2026-06-19-report-background-motivation-design.md`
+  - `docs/superpowers/specs/2026-06-19-report-layout-original-figure-comparison-design.md`
+  - `docs/superpowers/plans/2026-06-19-report-background-motivation.md`
+  - `docs/superpowers/plans/2026-06-19-report-layout-original-figure-comparison.md`
+- Review status:
+  - `docs/comments.md` has no reviewed commit hash for this version.
+  - The current report version should be treated as not independently hash-reviewed.
+- Result type: report-layout and presentation enhancement; no new numerical experiment.
+
 ### 2026-06-19: split report figures for Fig.3/Fig.4 analysis
 
 - Result version: `results/20260619-1146/`
