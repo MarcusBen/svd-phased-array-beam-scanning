@@ -1,3 +1,0 @@
-$ /Users/bbb/.local/bin/python3 /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/scripts/combine_transformer_predictions.py --output-csv /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/tables/fig4_transformer_beam_predictions.csv /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/tables/fig4_transformer_rank_2_predictions.csv /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/tables/fig4_transformer_rank_3_predictions.csv /Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/tables/fig4_transformer_rank_4_predictions.csv
-
-combined=3 output=/Users/bbb/Documents/Codex/天线理论/基于SVD降维的相控阵波束扫描复现/results/20260614-1419/tables/fig4_transformer_beam_predictions.csv

@@ -1,0 +1,270 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{xurl}
+
+\geometry{left=2.6cm,right=2.6cm,top=2.6cm,bottom=2.6cm}
+\graphicspath{{./}{assets/}}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
+
+\ctexset{
+  section = {
+    format = \Large\bfseries,
+    beforeskip = 1.0em,
+    afterskip = 0.6em
+  },
+  subsection = {
+    format = \large\bfseries,
+    beforeskip = 0.8em,
+    afterskip = 0.4em
+  }
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+\renewcommand{\arraystretch}{1.25}
+
+\title{\heiti 基于 SVD 降维的相控阵波束扫描复现实验报告}
+\author{复现实验}
+\date{2026 年 6 月}
+
+\begin{document}
+\pagestyle{plain}
+
+\maketitle
+
+\begin{abstract}
+本文围绕论文 \textit{Dimensionality reduced antenna array for beamforming/steering} 中 Fig.3 和 Fig.4 的核心仿真流程进行复现实验。实验以一维均匀线阵为对象，首先构造不同扫描角下的阵列权重矩阵，然后使用奇异值分解（Singular Value Decomposition, SVD）对权重矩阵进行低秩压缩，并进一步通过线性无关虚拟组（Linearly Independent Virtual Group, LIVG）和粒子群优化（Particle Swarm Optimization, PSO）选择代表性向量，实现低维控制下的波束扫描。最后，结合 Transformer 结构给出快速生成 LIVG 的对比结果，用于复现 Fig.4 中的深度学习流程。
+
+复现实验结果表明，SVD 压缩后权重矩阵仍能保持主要波束扫描特征；在 Fig.4 设置下，PSO 选择的 LIVG 可以重构出与理想波束扫描相近的远场模式。生成的 Fig.3 和 Fig.4 复现图在面板组织、数据流程和主要物理现象上与原文图像保持一致，可作为本次实验汇报的主要结果。
+\end{abstract}
+
+\noindent\textbf{关键词：} 相控阵；波束扫描；SVD；LIVG；PSO；Transformer
+
+\section{实验目的}
+
+本实验旨在复现原文 Fig.3 与 Fig.4 所展示的两个关键过程。首先，通过 Fig.3 验证阵列扫描权重矩阵可以用较低秩表示，并观察低秩重构前后的相位矩阵、远场波束和系数变化。其次，通过 Fig.4 在低秩权重矩阵基础上选择少量线性无关向量，并使用 PSO 优化 LIVG，使其能够较好地重构目标波束扫描结果。最后，参考原文中的深度学习流程，将权重矩阵作为输入，通过 Transformer 模型预测 LIVG 选择结果，用于展示快速生成 LIVG 的可行路径。
+
+\section{方法原理}
+
+\subsection{阵列权重矩阵}
+
+对于一维均匀线阵，不同扫描角对应不同的阵元相位分布。将多个扫描角下的阵列权重按列排列，可以得到一个复数权重矩阵：
+
+\begin{equation}
+  \mathbf{W} =
+  \left[
+    \mathbf{w}(\theta_1),
+    \mathbf{w}(\theta_2),
+    \ldots,
+    \mathbf{w}(\theta_M)
+  \right],
+\end{equation}
+
+其中，$N$ 表示阵元数量，$M$ 表示扫描步数，矩阵的每一列对应一个扫描方向下的阵列激励向量。
+
+\subsection{SVD 降维}
+
+对权重矩阵进行奇异值分解：
+
+\begin{equation}
+  \mathbf{W} = \mathbf{U}\mathbf{S}\mathbf{V}^{*}.
+\end{equation}
+
+保留前 $r$ 个主要奇异值，可以得到低秩重构矩阵：
+
+\begin{equation}
+  \mathbf{W}_{r} = \mathbf{U}_{r}\mathbf{S}_{r}\mathbf{V}_{r}^{*}.
+\end{equation}
+
+如果主要奇异值已经覆盖大部分能量，则 $\mathbf{W}_{r}$ 可以在较小误差下逼近原始权重矩阵，从而减少后续控制和计算复杂度。
+
+\subsection{LIVG 重构}
+
+在低秩矩阵中选择若干列作为线性无关虚拟组 $\mathbf{C}$，其余扫描状态可以通过系数矩阵 $\mathbf{K}$ 表示：
+
+\begin{equation}
+  \mathbf{C}\mathbf{K} = \mathbf{W}_{r}.
+\end{equation}
+
+其中，$\mathbf{C}$ 表示选出的 LIVG 向量，$\mathbf{K}$ 表示不同扫描状态下各 LIVG 向量的组合系数。实际系统中，$\mathbf{K}$ 的幅度范围和相位范围会影响放大器和移相器的实现难度。
+
+\subsection{PSO 优化与 Transformer 预测}
+
+等间隔选择 LIVG 是最直接的方法，但不同列组合会影响重构误差和系数范围。实验使用 PSO 在候选扫描步中搜索较优 LIVG，使重构远场尽量接近理想远场，同时保持系数范围处于可实现区间。
+
+为减少逐次优化的计算量，实验按照原文 Fig.4 的思路构造深度学习流程：将阵列权重矩阵转换为固定尺寸输入特征，经 Transformer 编码后输出 LIVG 选择结果。该流程用于快速得到可用于波束重构的向量组合。
+
+\section{实验设置}
+
+实验设置如表~\ref{tab:settings} 所示。图像绘制主要由 MATLAB 完成，Transformer 训练与预测由 Python 与 PyTorch 完成。
+
+\begin{table}[H]
+  \centering
+  \caption{Fig.3 与 Fig.4 复现实验设置}
+  \label{tab:settings}
+  \begin{tabularx}{0.86\textwidth}{lcc}
+    \toprule
+    项目 & Fig.3 设置 & Fig.4 设置 \\
+    \midrule
+    阵列类型 & 一维均匀线阵 & 一维均匀线阵 \\
+    阵元数 $N$ & 128 & 16 \\
+    扫描步数 $M$ & 128 & 128 \\
+    扫描范围 & \ang{0} 到 \ang{30} & \ang{0} 到 \ang{30} \\
+    保留秩 & 16 & 4 \\
+    LIVG 数量 & 16 & 4 \\
+    优化方法 & 等间隔 LIVG & PSO + Transformer \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Fig.3 复现实验}
+
+Fig.3 展示了 $N=128$ 阵列在 \ang{0} 到 \ang{30} 扫描范围内的 SVD 降维结果。实验先构造原始相位矩阵，再保留前 16 个奇异值进行低秩重构，并比较理想远场与重构远场。
+
+\subsection{相位矩阵压缩}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig3-report-phase-matrices-20260619.png}
+  \caption{Fig.3(a)--(b) 相位矩阵压缩对比。}
+  \label{fig:fig3-phase}
+\end{figure}
+
+图~\ref{fig:fig3-phase} 将 Fig.3(a) 原始相位矩阵与 Fig.3(b) SVD 重构矩阵并排比较。两者都保持了随扫描角连续变化的条纹结构，说明 rank = 16 的低秩表示已经保留了权重矩阵中的主要相位信息。
+
+\subsection{远场扫描对比}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig3-report-farfield-comparison-20260619.png}
+  \caption{Fig.3(d)--(e) 理想远场与 SVD 重构远场对比。}
+  \label{fig:fig3-farfield}
+\end{figure}
+
+图~\ref{fig:fig3-farfield} 对应 Fig.3(d) 与 Fig.3(e)。理想远场与 SVD 重构远场在主瓣位置、扫描方向和整体包络上保持一致，表明 SVD 压缩没有破坏阵列波束扫描的主要物理特征。
+
+\subsection{LIVG 与 K 系数}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig3-report-livg-coefficients-20260619.png}
+  \caption{Fig.3(c)、Fig.3(f)、Fig.3(g) LIVG 远场模式与 K 系数。}
+  \label{fig:fig3-livg}
+\end{figure}
+
+图~\ref{fig:fig3-livg} 对应 Fig.3(c)、Fig.3(f) 和 Fig.3(g)。LIVG 向量的远场模式覆盖了 \ang{0} 到 \ang{30} 的扫描区间，系数 $\mathbf{K}$ 的幅度和相位则给出了由少量 LIVG 组合出连续扫描状态的权重变化过程。
+
+定量结果显示，随着保留秩增加，低秩矩阵误差快速下降。当 rank = 16 时，矩阵相对误差约为 $2.07\times 10^{-5}$，已经能够很好地恢复原始扫描权重矩阵。
+
+\section{Fig.4 复现实验}
+
+Fig.4 展示了在 $N=16$、rank = 4 的设置下，如何从 SVD 压缩矩阵中构造 LIVG，并使用 PSO 与 Transformer 完成波束扫描重构。
+
+\subsection{权重矩阵与 LIVG 重构}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig4-report-weight-reconstruction-20260619.png}
+  \caption{Fig.4(a)、Fig.4(c)、Fig.4(d) 权重矩阵与 LIVG 重构。}
+  \label{fig:fig4-weight}
+\end{figure}
+
+图~\ref{fig:fig4-weight} 对应 Fig.4(a)、Fig.4(c) 和 Fig.4(d)。输入权重矩阵经过 SVD 压缩后形成低秩目标矩阵，再由 PSO 选择的 LIVG 进行重构。三张矩阵保持相近的相位条纹结构，说明 LIVG 能够承担低维控制向量的作用。
+
+\subsection{远场重构与代表性波束}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig4-report-farfield-reconstruction-20260619.png}
+  \caption{Fig.4(b)、Fig.4(e)、Fig.4(h) 远场重构与代表性波束。}
+  \label{fig:fig4-farfield}
+\end{figure}
+
+图~\ref{fig:fig4-farfield} 对应 Fig.4(b)、Fig.4(e) 和 Fig.4(h)。LIVG 重构远场能够跟随理想远场完成扫描；代表性扫描角的曲线进一步显示，重构波束与理想波束在主瓣位置上保持一致。
+
+\subsection{PSO 收敛与 LIVG 模式}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig4-report-pso-livg-20260619.png}
+  \caption{Fig.4(f)--(g) PSO 收敛过程与优化 LIVG 远场模式。}
+  \label{fig:fig4-pso}
+\end{figure}
+
+图~\ref{fig:fig4-pso} 对应 Fig.4(f) 和 Fig.4(g)。PSO 搜索过程中目标函数快速下降并趋于稳定，优化得到的 LIVG 向量形成了可用于波束组合的代表性远场模式。
+
+\subsection{Transformer 生成流程与波束对比}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig4-report-transformer-flow-20260619.png}
+  \caption{Fig.4(i)--(k) Transformer 生成流程与波束对比。}
+  \label{fig:fig4-transformer}
+\end{figure}
+
+图~\ref{fig:fig4-transformer} 对应 Fig.4(i)--Fig.4(k)。训练数据由阵列参数、权重矩阵和 PSO 标签构成，Transformer 用于预测 LIVG 选择结果；波束对比显示，Transformer 输出可以形成与 PSO 结果相近的扫描趋势。
+
+\section{结果分析}
+
+\subsection{SVD 压缩效果}
+
+Fig.3 的结果说明，相控阵扫描权重矩阵具有明显的低秩结构。保留主要奇异值后，矩阵相位分布和远场主瓣扫描趋势基本不变，说明 SVD 可用于减少阵列控制维度。
+
+\subsection{LIVG 重构效果}
+
+Fig.4 的结果说明，在 rank = 4 的条件下，选择 4 个合适的 LIVG 向量后，可以通过线性组合重构多个扫描方向。与直接控制 16 个阵元相比，该方法将主动控制维度降至 4，仍能保持主要波束扫描能力。
+
+\subsection{PSO 与 Transformer}
+
+PSO 负责在候选向量中搜索较优 LIVG，适合离线优化；Transformer 则学习从阵列参数到 LIVG 选择的映射关系，适合快速生成候选结果。两者结合后，可以形成“优化生成数据、模型快速预测”的工作流程。
+
+\section{结论}
+
+本实验完成了原文 Fig.3 和 Fig.4 的主要仿真复现。结果表明：
+
+\begin{enumerate}
+  \item 阵列扫描权重矩阵可以通过 SVD 进行有效降维；
+  \item 低秩矩阵中的少量 LIVG 向量可以重构连续扫描状态；
+  \item PSO 能够优化 LIVG 选择，使重构远场与理想远场保持接近；
+  \item Transformer 可以作为快速生成 LIVG 的辅助模型，用于减少重复优化开销。
+\end{enumerate}
+
+整体来看，SVD 降维、LIVG 重构、PSO 优化和 Transformer 预测构成了一条完整的低复杂度波束扫描复现流程，复现图与原文 Fig.3、Fig.4 在结构和现象上保持一致，能够支撑本次实验汇报。
+
+\appendix
+\section{主要文件}
+
+\begin{table}[H]
+  \centering
+  \caption{实验报告相关文件}
+  \begin{tabularx}{\textwidth}{l>{\small\ttfamily\raggedright\arraybackslash}X}
+    \toprule
+    内容 & 路径 \\
+    \midrule
+    LaTeX 报告源码 & docs/基于SVD降维的相控阵波束扫描复现实验报告.tex \\
+    Fig.3 分组图 & results/20260619-1146/images/fig3\_report\_*.png \\
+    Fig.4 分组图 & results/20260619-1146/images/fig4\_report\_*.png \\
+    图像生成脚本 & matlab/run\_report\_reproduction\_figures.m \\
+    复合图核心函数 & matlab/fig\_make\_paper\_style\_composites.m \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\end{document}

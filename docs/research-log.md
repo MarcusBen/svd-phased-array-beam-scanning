@@ -1,5 +1,62 @@
 # Research Log
 
+### 2026-06-19: split report figures for Fig.3/Fig.4 analysis
+
+- Result version: `results/20260619-1146/`
+- Base commit: `a62d865`
+- What changed:
+  - Split the large report figures into smaller, same-nature groups for clearer presentation.
+  - Fig.3 is now grouped as phase matrices, far-field comparison, and LIVG/K coefficient panels.
+  - Fig.4 is now grouped as weight reconstruction, far-field reconstruction, PSO/LIVG panels, and Transformer flow panels.
+  - Updated the Markdown and LaTeX reports to place each group beside its corresponding analysis paragraph.
+  - Recompiled `docs/基于SVD降维的相控阵波束扫描复现实验报告.pdf`.
+- Why:
+  - A single large composite figure was visually crowded for an experiment report. Grouping related panels makes the report easier to read and closer to the way Fig.3/Fig.4 are discussed in the paper.
+- Validation:
+  - MATLAB split-figure generation completed under `results/20260619-1146/images/`.
+  - XeLaTeX compiled the report PDF successfully to 9 pages.
+  - Rendered PDF preview pages to `results/20260619-1146/artifacts/latex-preview/report-split-page-*.png` and visually checked representative pages.
+  - MATLAB tests passed: `test_composite_figures`, `test_fig3_core`, `test_fig4_livg`, and `test_reproduction_trend_diagnostics`.
+- Important output files:
+  - `results/20260619-1146/images/fig3_report_phase_matrices.png`
+  - `results/20260619-1146/images/fig3_report_farfield_comparison.png`
+  - `results/20260619-1146/images/fig3_report_livg_coefficients.png`
+  - `results/20260619-1146/images/fig4_report_weight_reconstruction.png`
+  - `results/20260619-1146/images/fig4_report_farfield_reconstruction.png`
+  - `results/20260619-1146/images/fig4_report_pso_livg.png`
+  - `results/20260619-1146/images/fig4_report_transformer_flow.png`
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.tex`
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.pdf`
+- Result type: report-layout refinement and figure regrouping.
+
+### 2026-06-19: report-ready Fig.3/Fig.4 reproduction figures
+
+- Result version: `results/20260619-1146/`
+- Base commit: `a62d865`
+- What changed:
+  - Added `matlab/run_report_reproduction_figures.m` as a report-oriented figure generation entry point.
+  - Extended `matlab/fig_make_paper_style_composites.m` to also export `fig3_report_reproduction.png` and `fig4_report_reproduction.png`.
+  - Added Fig.4 report panels for training-data construction, Transformer topology, and PSO/Transformer generated beam comparison.
+  - Wrote `docs/基于SVD降维的相控阵波束扫描复现实验报告.md` using the report-ready Fig.3/Fig.4 outputs.
+  - Added a formal LaTeX version at `docs/基于SVD降维的相控阵波束扫描复现实验报告.tex` and compiled it to PDF.
+  - Copied report figures into `docs/assets/` for stable Markdown embedding.
+- Why:
+  - The experiment report should focus on reproducing paper-style Fig.3 and Fig.4 visuals and method flow, rather than exposing internal diagnostic runs.
+- Validation:
+  - MATLAB report figure generation completed under `results/20260619-1146/`.
+  - XeLaTeX compiled the report PDF successfully.
+  - Visual QA opened `fig3_report_reproduction.png` and `fig4_report_reproduction.png`; both are nonblank and contain the intended panels.
+  - PDF QA rendered the compiled report to page PNGs under `results/20260619-1146/artifacts/latex-preview/` and checked representative pages.
+- Important output files:
+  - `results/20260619-1146/images/fig3_report_reproduction.png`
+  - `results/20260619-1146/images/fig4_report_reproduction.png`
+  - `docs/assets/fig3-report-reproduction-20260619.png`
+  - `docs/assets/fig4-report-reproduction-20260619.png`
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.md`
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.tex`
+  - `docs/基于SVD降维的相控阵波束扫描复现实验报告.pdf`
+- Result type: report-ready reproduction figure run.
+
 ### 2026-06-18: K-regularized beam search for constrained decoding
 
 - Result version: `results/20260618-benchmark/`

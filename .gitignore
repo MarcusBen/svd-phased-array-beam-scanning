@@ -1,8 +1,11 @@
 .DS_Store
+
+# Results: publish only the latest report-ready run.
+/results/*
+!/results/20260619-1146/
+!/results/20260619-1146/**
 results/**/*.fig
 results/**/*.mat
-results/figures/*.png
-results/figures/*.pdf
 
 # Python
 __pycache__/
