@@ -143,8 +143,8 @@ plotCoefficientLines(ax, rad2deg(angle(data.KEqual)), 'Phase');
 title(ax, '(g) Phase of K factors');
 ylabel(ax, 'Phase (deg)');
 
-title(t, 'Fig. 3 reproduction: rank-16 SVD dimensionality reduction', ...
-    'FontSize', 18, 'FontWeight', 'bold');
+title(t, '实验一至三：rank-16 SVD 降维复现', ...
+    'FontSize', 22, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -203,11 +203,11 @@ ax = nexttile(t, 19, [2 6]);
 plotRepresentativeBeams(ax, data);
 title(ax, '(h) Ideal vs PSO reconstructed representative beams');
 
-title(t, sprintf(['Fig. 4-style reproduction: PSO-selected LIVG, Eq. (6) objective ' ...
+title(t, sprintf(['实验四至六：PSO 选择 LIVG 重构，Eq. (6) objective ' ...
     '(%.4g -> %.4g, max |K| %.3g -> %.3g)'], ...
     data.metricsEqual4.PaperObjective, data.metricsPso4.PaperObjective, ...
     data.metricsEqual4.MaxAbsK, data.metricsPso4.MaxAbsK), ...
-    'FontSize', 18, 'FontWeight', 'bold');
+    'FontSize', 22, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -272,8 +272,8 @@ ax = nexttile(t, 29, [1 2]);
 plotTransformerComparison(ax, data);
 title(ax, '(k) PSO and Transformer generated beams');
 
-title(t, sprintf('Fig. 4 reproduction: LIVG building with PSO and Transformer (N = %d, rank = %d)', ...
-    data.fig4N, data.fig4Rank), 'FontSize', 18, 'FontWeight', 'bold');
+title(t, sprintf('PSO 与 Transformer 辅助 LIVG 生成 (N = %d, rank = %d)', ...
+    data.fig4N, data.fig4Rank), 'FontSize', 22, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -292,8 +292,8 @@ plotHeat(ax, data.scanAnglesDeg, 1:data.N, data.phaseBdeg, 'Phase (deg)');
 title(ax, '(b) SVD reconstructed matrix');
 ylabel(ax, 'Element index');
 
-title(t, 'Fig. 3(a-b) Phase matrix compression', ...
-    'FontSize', 17, 'FontWeight', 'bold');
+title(t, '实验一：相位矩阵压缩', ...
+    'FontSize', 23, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -310,8 +310,8 @@ ax = nexttile(t, 2);
 plotMesh(ax, data.scanStep, data.thetaMeshDeg, data.patternB, [0.85 0.33 0.10]);
 title(ax, '(e) SVD reconstructed far-field pattern');
 
-title(t, 'Fig. 3(d-e) Far-field scan comparison', ...
-    'FontSize', 17, 'FontWeight', 'bold');
+title(t, '实验二：远场扫描重构', ...
+    'FontSize', 23, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -338,8 +338,8 @@ plotCoefficientLines(ax, rad2deg(angle(data.KEqual)), 'Phase');
 title(ax, '(g) Phase of K factors');
 ylabel(ax, 'Phase (deg)');
 
-title(t, 'Fig. 3(c,f,g) LIVG vectors and K factors', ...
-    'FontSize', 17, 'FontWeight', 'bold');
+title(t, '实验三：LIVG 向量与 K 系数', ...
+    'FontSize', 23, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -363,8 +363,8 @@ plotHeat(ax, data.fig4ScanAnglesDeg, 1:data.fig4N, rad2deg(angle(data.BhatPso4))
 title(ax, '(d) LIVG reconstruction');
 ylabel(ax, 'Element index');
 
-title(t, 'Fig. 4(a,c,d) Weight matrix reconstruction', ...
-    'FontSize', 17, 'FontWeight', 'bold');
+title(t, '实验四：权重矩阵与 LIVG 重构', ...
+    'FontSize', 23, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -385,8 +385,8 @@ ax = nexttile(t, 3, [1 2]);
 plotRepresentativeBeams(ax, data);
 title(ax, '(h) Ideal and LIVG reconstructed representative beams');
 
-title(t, 'Fig. 4(b,e,h) Far-field reconstruction', ...
-    'FontSize', 17, 'FontWeight', 'bold');
+title(t, '实验五：远场重构与代表性波束', ...
+    'FontSize', 23, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -414,8 +414,8 @@ ylabel(ax, 'Amplitude');
 xlim(ax, [-50 50]);
 ylim(ax, [0 1.02]);
 
-title(t, 'Fig. 4(f,g) PSO convergence and LIVG vectors', ...
-    'FontSize', 17, 'FontWeight', 'bold');
+title(t, '实验六：PSO 收敛与 LIVG 模式', ...
+    'FontSize', 23, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -436,8 +436,8 @@ ax = nexttile(t, 3);
 plotTransformerComparison(ax, data);
 title(ax, '(k) PSO and Transformer generated beams');
 
-title(t, 'Fig. 4(i-k) Transformer-assisted LIVG generation', ...
-    'FontSize', 17, 'FontWeight', 'bold');
+title(t, 'Transformer 辅助 LIVG 生成', ...
+    'FontSize', 23, 'FontWeight', 'bold');
 fig3_export(fig, outputBase);
 close(fig);
 end
@@ -449,7 +449,7 @@ colormap(ax, turbo(256));
 cb = colorbar(ax);
 cb.Label.String = colorbarLabel;
 xlabel(ax, 'Scan angle (deg)');
-set(ax, 'FontSize', 11);
+set(ax, 'FontSize', 17);
 end
 
 function plotMesh(ax, scanStep, thetaGridDeg, pattern, color)
@@ -464,7 +464,7 @@ zlabel(ax, 'Amplitude');
 xlim(ax, [1 max(scanStep)]);
 ylim(ax, [min(thetaGridDeg) max(thetaGridDeg)]);
 zlim(ax, [0 1]);
-set(ax, 'FontSize', 11);
+set(ax, 'FontSize', 17);
 end
 
 function plotLines(ax, x, y, alphaValue)
@@ -476,7 +476,7 @@ for k = 1:size(y, 2)
         'LineWidth', 1.1);
 end
 grid(ax, 'on');
-set(ax, 'FontSize', 11);
+set(ax, 'FontSize', 17);
 end
 
 function plotCoefficientLines(ax, values, yLabelText)
@@ -485,12 +485,12 @@ x = 1:size(values, 1);
 colors = lines(min(size(values, 2), 32));
 for k = 1:size(values, 2)
     color = colors(mod(k - 1, size(colors, 1)) + 1, :);
-    plot(ax, x, values(:, k), 'Color', color, 'LineWidth', 0.8);
+    plot(ax, x, values(:, k), 'Color', color, 'LineWidth', 1.2);
 end
 grid(ax, 'on');
 xlabel(ax, 'LIVG index');
 ylabel(ax, yLabelText);
-set(ax, 'FontSize', 11);
+set(ax, 'FontSize', 17);
 end
 
 function plotRepresentativeBeams(ax, data)
@@ -500,9 +500,9 @@ hold(ax, 'on');
 for k = 1:numel(beamAngles)
     [~, idx] = min(abs(data.fig4ScanAnglesDeg - beamAngles(k)));
     plot(ax, data.fig4ThetaMeshDeg, data.patternB4(:, idx), '-', ...
-        'Color', colors(k, :), 'LineWidth', 1.8);
+        'Color', colors(k, :), 'LineWidth', 2.2);
     plot(ax, data.fig4ThetaMeshDeg, data.patternPso4(:, idx), '--', ...
-        'Color', colors(k, :), 'LineWidth', 1.8);
+        'Color', colors(k, :), 'LineWidth', 2.2);
 end
 grid(ax, 'on');
 xlabel(ax, 'Angle (deg)');
@@ -512,7 +512,7 @@ ylim(ax, [0 1.05]);
 legend(ax, {'0 ideal', '0 PSO', '8 ideal', '8 PSO', ...
     '12 ideal', '12 PSO', '30 ideal', '30 PSO'}, ...
     'Location', 'eastoutside');
-set(ax, 'FontSize', 11);
+set(ax, 'FontSize', 16);
 end
 
 function plotDatasetSketch(ax)
@@ -534,7 +534,7 @@ drawArrow(ax, [0.84 0.57], [0.45 0.38]);
 drawArrow(ax, [0.33 0.38], [0.56 0.27]);
 axis(ax, [0 1 0 1]);
 axis(ax, 'off');
-set(ax, 'FontSize', 10);
+set(ax, 'FontSize', 15);
 end
 
 function plotTransformerSketch(ax)
@@ -554,7 +554,7 @@ text(ax, 0.50, 0.20, 'Outputs are selected LIVG vectors for fast beam synthesis'
     'HorizontalAlignment', 'center');
 axis(ax, [0 1 0 1]);
 axis(ax, 'off');
-set(ax, 'FontSize', 10);
+set(ax, 'FontSize', 15);
 end
 
 function plotTransformerComparison(ax, data)
@@ -564,9 +564,9 @@ hold(ax, 'on');
 for k = 1:numel(beamAngles)
     [~, idx] = min(abs(data.fig4ScanAnglesDeg - beamAngles(k)));
     plot(ax, data.fig4ThetaMeshDeg, data.patternPso4(:, idx), '-', ...
-        'Color', colors(k, :), 'LineWidth', 1.8);
+        'Color', colors(k, :), 'LineWidth', 2.2);
     plot(ax, data.fig4ThetaMeshDeg, data.transformer.pattern(:, idx), '--', ...
-        'Color', colors(k, :), 'LineWidth', 1.8);
+        'Color', colors(k, :), 'LineWidth', 2.2);
 end
 grid(ax, 'on');
 xlabel(ax, 'Angle (deg)');
@@ -576,7 +576,7 @@ ylim(ax, [0 1.05]);
 legend(ax, {'0 PSO', '0 Transformer', '8 PSO', '8 Transformer', ...
     '12 PSO', '12 Transformer', '30 PSO', '30 Transformer'}, ...
     'Location', 'eastoutside');
-set(ax, 'FontSize', 10);
+set(ax, 'FontSize', 15);
 end
 
 function transformer = loadTransformerComparison(config, data)
